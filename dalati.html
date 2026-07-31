@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ضالتي - منصة المفقودات والمعثورات (Cloud)</title>
+    <title>ضالتي - منصة المفقودات والمعثورات</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
@@ -33,14 +33,6 @@
             border-radius: 12px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.05);
             transition: transform 0.2s;
-        }
-        .post-img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            cursor: pointer;
         }
         .justified-text {
             text-align: justify;
@@ -129,33 +121,40 @@
             display: flex;
             flex-direction: column;
         }
-        /* Loading Overlay */
-        #loadingOverlay {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.8);
-            z-index: 9999;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
+        .post-img {
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+        }
+        .btn-whatsapp:hover {
+            background-color: #128C7E;
+            color: white;
+        }
+        .comment-user {
+            color: #198754;
+            font-weight: bold;
+        }
+        .no-data {
+            color: #6c757d;
+            text-align: center;
+            padding: 20px;
         }
     </style>
 </head>
 <body>
-
-<!-- Loading Spinner -->
-<div id="loadingOverlay">
-    <div class="spinner-border text-success mb-2" role="status" style="width: 3rem; height: 3rem;"></div>
-    <span class="fw-bold text-success">جاري مزامنة البيانات مع السحاب (Cloud)...</span>
-</div>
 
 <div class="app-container">
     <!-- Navbar -->
     <nav class="navbar navbar-custom p-3 shadow-sm">
         <div class="container-fluid d-flex justify-content-between align-items-center">
             <span class="navbar-brand mb-0 h1 text-white fw-bold">
-                <i class="fa-solid fa-box-open me-2"></i> ضالتي (Cloud)
+                <i class="fa-solid fa-box-open me-2"></i> ضالتي (Dalati)
             </span>
             <div>
                 <button class="btn btn-sm btn-light text-success fw-bold" onclick="openAdminLogin()">
@@ -166,14 +165,14 @@
     </nav>
 
     <!-- Landing Page View -->
-    <div id="landingPageView" class="landing-page d-none">
+    <div id="landingPageView" class="landing-page">
         <div class="landing-icon">
             <i class="fa-solid fa-hands-holding-child"></i>
         </div>
         <h2 class="fw-bold text-dark mb-3">مرحباً بك في منصة "ضالتي"</h2>
         <p class="text-secondary mb-4 px-2" style="line-height: 1.6;">
             ضاعت منك وثائق، نقود، هواتف، مفاتيح أو أي أغراض أخرى؟ أو عثرت على أغراض شخص ضائع وتريد إرجاعها له؟ 
-            منصة <strong>ضالتي</strong> مرتبطة الآن بالسحاب لتسهيل التواصل والبحث بين المواطنين.
+            منصة <strong>ضالتي</strong> تجمعنا لمد يد العون وتسهيل التواصل بين المواطنين بكل أمانة وسرعة عبر السحاب.
         </p>
         <button class="btn btn-success btn-lg w-100 rounded-pill py-3 fw-bold shadow" onclick="enterApp()">
             <i class="fa-solid fa-arrow-left me-2"></i> الدخول إلى التطبيق
@@ -182,7 +181,6 @@
 
     <!-- Main App Content -->
     <div id="mainAppContent" class="d-none">
-        <!-- Search & Filter Bar -->
         <div class="p-3 bg-white border-bottom" id="userSearchSection">
             <div class="input-group mb-2">
                 <input type="text" id="searchInput" class="form-control" placeholder="ابحث بالاسم أو الغرض..." onkeydown="handleSearchEnter(event)">
@@ -241,10 +239,13 @@
             </div>
         </div>
 
-        <!-- Main Feed / Posts List -->
-        <div class="container py-3" id="postsContainer"></div>
+        <div class="container py-3" id="postsContainer">
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-spinner fa-spin fa-2x mb-2"></i>
+                <p>جاري تحميل البيانات من السحاب...</p>
+            </div>
+        </div>
 
-        <!-- Floating Add Post Button -->
         <button class="btn btn-success floating-btn fw-bold shadow" data-bs-toggle="modal" data-bs-target="#addPostModal" id="floatingAddBtn">
             <i class="fa-solid fa-plus me-1"></i> إعلان جديد
         </button>
@@ -266,10 +267,17 @@
             </div>
             <div class="col-6">
                 <div class="card p-2 text-center bg-light border-0">
-                    <small class="text-muted">السحاب المتصل</small>
-                    <h4 class="fw-bold text-success m-0"><i class="fa-solid fa-cloud-check"></i> مفعل</h4>
+                    <small class="text-muted">صلاحيات مطلقة</small>
+                    <h4 class="fw-bold text-danger m-0"><i class="fa-solid fa-shield-halved"></i></h4>
                 </div>
             </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold m-0">إدارة قاعدة البيانات:</h6>
+            <button class="btn btn-sm btn-outline-danger" onclick="clearAllData()">
+                <i class="fa-solid fa-trash-can me-1"></i> مسح الكل
+            </button>
         </div>
 
         <div id="adminPostsList"></div>
@@ -287,6 +295,7 @@
         <div class="modal-content shadow-lg">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold"><i class="fa-solid fa-pen-to-square me-2"></i> إضافة إعلان جديد</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="postForm">
@@ -366,7 +375,7 @@
                         </button>
                     </div>
                     <div class="col-6 p-0 ps-1">
-                        <button type="submit" form="postForm" class="btn btn-success w-100 fw-bold">
+                        <button type="submit" form="postForm" class="btn btn-success w-100 fw-bold" id="submitPostBtn">
                             <i class="fa-solid fa-check me-1"></i> نشر الإعلان
                         </button>
                     </div>
@@ -382,6 +391,7 @@
         <div class="modal-content shadow-lg">
             <div class="modal-header">
                 <h5 class="modal-title fw-bold"><i class="fa-solid fa-comments me-2"></i> تعليقات ومساعدات الإعلان</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="commentsModalBody"></div>
             <div class="modal-footer" id="commentsModalFooter"></div>
@@ -394,49 +404,123 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
-    // حط هنا رابط الـ Web App الخاص بك بعد الـ Deploy
-    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyKQIxi0Ua2pw1dng3XmmKuoX-HjA55omqfGJ3fF43dW9_NNahrPAEK_dN1JXNMjrYNUg/exec"; 
+    // METTEZ ICI L'URL DE VOTRE APPLICATION WEB GOOGLE APPS SCRIPT
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbz6odzkMMHb6eEgJgI7TYJXQT4B5yF7h6jGGCi4C-QyLED509F0uuS940BpcHJy0vG9/exec";
 
     let posts = [];
     let isAdminLoggedIn = false;
 
-    // Fetch initial data from Cloud on load
-    window.onload = function() {
-        fetchPostsFromCloud();
-    };
-
-    function fetchPostsFromCloud() {
-        document.getElementById('loadingOverlay').style.display = 'flex';
-        fetch(WEB_APP_URL)
-            .then(res => res.json())
-            .then(data => {
-                posts = data;
-                document.getElementById('loadingOverlay').style.display = 'none';
-                document.getElementById('landingPageView').classList.remove('d-none');
-            })
-            .catch(err => {
-                document.getElementById('loadingOverlay').style.display = 'none';
-                Swal.fire('خطأ في الاتصال', 'تعذر جلب البيانات من السحاب. تأكد من صحة الرابط.', 'error');
-                document.getElementById('landingPageView').classList.remove('d-none');
-            });
+    // Fonction pour sécuriser les chaînes de caractères
+    function safeString(value) {
+        return String(value || '').trim();
     }
 
-    function enterApp() {
+    // Fonction pour sécuriser les nombres
+    function safeNumber(value) {
+        const num = Number(value);
+        return isNaN(num) ? 0 : num;
+    }
+
+    async function enterApp() {
         document.getElementById('landingPageView').classList.add('d-none');
         document.getElementById('mainAppContent').classList.remove('d-none');
-        renderPosts();
+        await fetchPostsFromCloud();
+    }
+
+    async function fetchPostsFromCloud() {
+        try {
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = `
+                <div class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-spinner fa-spin fa-2x mb-2"></i>
+                    <p>جاري تحميل البيانات من السحاب...</p>
+                </div>
+            `;
+
+            let response = await fetch(WEB_APP_URL);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            let result = await response.json();
+            
+            // Vérification de la structure de la réponse
+            if (result.status === "success" && Array.isArray(result.data)) {
+                posts = result.data;
+                renderPosts();
+            } else {
+                // Si la réponse n'est pas au format attendu
+                console.warn("Format de réponse inattendu:", result);
+                posts = [];
+                renderPosts();
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Attention',
+                    text: 'Le format des données reçues est inattendu. Vérifiez votre script Google Apps.',
+                    confirmButtonColor: '#198754'
+                });
+            }
+        } catch (e) {
+            console.error('Erreur détaillée:', e);
+            const container = document.getElementById('postsContainer');
+            container.innerHTML = `
+                <div class="text-center py-5 text-danger">
+                    <i class="fa-solid fa-triangle-exclamation fa-3x mb-3"></i>
+                    <p>فشل الاتصال بقاعدة البيانات السحابية.</p>
+                    <p class="small text-muted">${e.message}</p>
+                    <button class="btn btn-success btn-sm mt-2" onclick="fetchPostsFromCloud()">
+                        <i class="fa-solid fa-rotate me-1"></i> إعادة المحاولة
+                    </button>
+                </div>
+            `;
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: 'فشل الاتصال بقاعدة البيانات السحابية: ' + e.message,
+                confirmButtonColor: '#dc3545'
+            });
+        }
     }
 
     function renderPosts(filterText = '', filterType = '', filterCat = '', filterCity = '') {
         const container = document.getElementById('postsContainer');
         container.innerHTML = '';
 
+        // Vérifier que posts est un tableau
+        if (!Array.isArray(posts)) {
+            console.error('posts n\'est pas un tableau:', posts);
+            container.innerHTML = `
+                <div class="text-center py-5 text-danger">
+                    <i class="fa-solid fa-triangle-exclamation fa-3x mb-3"></i>
+                    <p>خطأ في البيانات المستلمة.</p>
+                </div>
+            `;
+            return;
+        }
+
         let filtered = posts.filter(post => {
-            let matchesText = post.name.toLowerCase().includes(filterText.toLowerCase()) || 
-                              post.message.toLowerCase().includes(filterText.toLowerCase());
-            let matchesType = filterType === '' || post.type === filterType;
-            let matchesCat = filterCat === '' || post.category === filterCat;
-            let matchesCity = filterCity === '' || post.city === filterCity;
+            // Vérifier que l'objet post a les propriétés nécessaires
+            if (!post || typeof post !== 'object') return false;
+            
+            // Sécurisation des valeurs
+            const name = safeString(post.name);
+            const message = safeString(post.message);
+            const type = safeString(post.type);
+            const category = safeString(post.category);
+            const city = safeString(post.city);
+            
+            // Filtrage par texte
+            const searchText = safeString(filterText).toLowerCase();
+            const nameMatch = name.toLowerCase().includes(searchText);
+            const messageMatch = message.toLowerCase().includes(searchText);
+            const matchesText = nameMatch || messageMatch;
+            
+            // Filtrage par critères
+            const matchesType = filterType === '' || type === filterType;
+            const matchesCat = filterCat === '' || category === filterCat;
+            const matchesCity = filterCity === '' || city === filterCity;
+            
             return matchesText && matchesType && matchesCat && matchesCity;
         });
 
@@ -450,42 +534,68 @@
             return;
         }
 
-        filtered.slice().reverse().forEach(post => {
-            let badgeClass = post.type === 'ضائع' ? 'bg-danger' : 'bg-success';
+        // Trier du plus récent au plus ancien (si date disponible)
+        filtered.sort((a, b) => {
+            const dateA = a.date ? new Date(a.date) : new Date(0);
+            const dateB = b.date ? new Date(b.date) : new Date(0);
+            return dateB - dateA;
+        });
+
+        filtered.forEach(post => {
+            // Sécurisation de toutes les données
+            const id = safeString(post.id);
+            const type = safeString(post.type);
+            const category = safeString(post.category);
+            const name = safeString(post.name);
+            const city = safeString(post.city);
+            const phone = safeString(post.phone);
+            const message = safeString(post.message);
+            const imageUrl = safeString(post.imageUrl);
+            const comments = Array.isArray(post.comments) ? post.comments : [];
             
-            let formattedPhone = post.phone.trim();
+            // Déterminer la classe du badge
+            const badgeClass = type === 'ضائع' ? 'bg-danger' : 'bg-success';
+            
+            // Formater le numéro de téléphone pour WhatsApp
+            let formattedPhone = phone;
             if (formattedPhone.startsWith('0')) {
                 formattedPhone = '212' + formattedPhone.substring(1);
             }
 
-            let imageHtml = post.imageUrl ? `<img src="${post.imageUrl}" class="post-img" alt="صورة الغرض" onclick="window.open('${post.imageUrl}', '_blank')">` : '';
+            // Image HTML
+            let imageHtml = imageUrl ? `<img src="${imageUrl}" class="post-img" alt="صورة الغرض">` : '';
 
+            // Créer la carte
             let card = document.createElement('div');
-            card.className = `card post-card mb-3`;
+            card.className = 'card post-card mb-3';
             card.innerHTML = `
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div>
-                            <span class="badge ${badgeClass} badge-type me-1">${post.type}</span>
-                            <span class="badge bg-secondary badge-type">${post.category || 'عام'}</span>
+                            <span class="badge ${badgeClass} badge-type me-1">${type || 'غير محدد'}</span>
+                            <span class="badge bg-secondary badge-type">${category || 'عام'}</span>
                         </div>
-                        <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>${post.city}</small>
+                        <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>${city || 'غير محدد'}</small>
                     </div>
-                    <h6 class="card-title fw-bold text-dark mb-1"><i class="fa-solid fa-user me-1 text-secondary"></i> ${post.name}</h6>
+                    <h6 class="card-title fw-bold text-dark mb-1"><i class="fa-solid fa-user me-1 text-secondary"></i> ${name || 'غير معروف'}</h6>
                     ${imageHtml}
-                    <p class="card-text text-secondary small mb-3 justified-text">${post.message}</p>
+                    <p class="card-text text-secondary small mb-3 justified-text">${message || ''}</p>
                     
                     <div class="d-flex justify-content-between align-items-center border-top pt-2 mt-2">
                         <div class="btn-group" role="group">
-                            <a href="tel:${post.phone}" class="btn btn-sm btn-outline-success">
-                                <i class="fa-solid fa-phone me-1"></i> اتصال
-                            </a>
-                            <a href="https://wa.me/${formattedPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك على منصة ضالتي: ' + post.message)}" target="_blank" class="btn btn-sm btn-outline-success">
-                                <i class="fa-brands fa-whatsapp me-1"></i> واتساب
-                            </a>
+                            ${phone ? `
+                                <a href="tel:${phone}" class="btn btn-sm btn-outline-success">
+                                    <i class="fa-solid fa-phone me-1"></i> اتصال
+                                </a>
+                                <a href="https://wa.me/${formattedPhone}?text=${encodeURIComponent('مرحباً، بخصوص إعلانك على منصة ضالتي: ' + message)}" target="_blank" class="btn btn-sm btn-whatsapp">
+                                    <i class="fa-brands fa-whatsapp me-1"></i> واتساب
+                                </a>
+                            ` : `
+                                <span class="text-muted small">رقم غير متوفر</span>
+                            `}
                         </div>
-                        <button class="btn btn-sm btn-success fw-bold" onclick="openCommentsModal('${post.id}')">
-                            <i class="fa-solid fa-comments me-1"></i> التعليقات (${post.comments ? post.comments.length : 0})
+                        <button class="btn btn-sm btn-success fw-bold" onclick="openCommentsModal('${id}')">
+                            <i class="fa-solid fa-comments me-1"></i> التعليقات (${comments.length})
                         </button>
                     </div>
                 </div>
@@ -495,19 +605,39 @@
     }
 
     function openCommentsModal(postId) {
-        let post = posts.find(p => p.id.toString() === postId.toString());
-        if (!post) return;
+        let post = posts.find(p => safeString(p.id) === safeString(postId));
+        if (!post) {
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: 'لم يتم العثور على الإعلان',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+
+        // Sécurisation des données
+        const postIdSafe = safeString(post.id);
+        const postName = safeString(post.name);
+        const postCity = safeString(post.city);
+        const postType = safeString(post.type);
+        const postCategory = safeString(post.category);
+        const postMessage = safeString(post.message);
+        const postImageUrl = safeString(post.imageUrl);
+        const postComments = Array.isArray(post.comments) ? post.comments : [];
 
         let commentsListHtml = '';
-        if (post.comments && post.comments.length > 0) {
-            post.comments.forEach(c => {
+        if (postComments.length > 0) {
+            postComments.forEach(c => {
+                const userName = safeString(c.user);
+                const commentText = safeString(c.text);
                 commentsListHtml += `
                     <div class="bg-white border rounded-2 p-2 mb-2 shadow-sm">
                         <div class="d-flex align-items-center mb-1">
                             <i class="fa-solid fa-user-circle text-success me-1"></i>
-                            <span class="fw-bold small text-success">${c.user}</span>
+                            <span class="comment-user">${userName || 'مجهول'}</span>
                         </div>
-                        <p class="small text-secondary mb-0 justified-text">${c.text}</p>
+                        <p class="small text-secondary mb-0 justified-text">${commentText || ''}</p>
                     </div>
                 `;
             });
@@ -515,32 +645,27 @@
             commentsListHtml = `<p class="text-muted small text-center mb-3">لا توجد تعليقات بعد. كن أول من يعلق!</p>`;
         }
 
-        let imageHtml = post.imageUrl ? `<img src="${post.imageUrl}" class="post-img mb-2" alt="صورة الغرض">` : '';
-
         let modalBody = document.getElementById('commentsModalBody');
         modalBody.innerHTML = `
             <div class="mb-3 p-3 bg-white rounded shadow-sm border">
-                <span class="badge bg-secondary badge-type mb-1">${post.type} - ${post.category || ''}</span>
-                <h6 class="fw-bold text-dark">${post.name} (${post.city})</h6>
-                ${imageHtml}
-                <p class="small text-secondary mb-0 justified-text">${post.message}</p>
+                <span class="badge bg-secondary badge-type mb-1">${postType} - ${postCategory}</span>
+                <h6 class="fw-bold text-dark">${postName || 'غير معروف'} (${postCity || 'غير محدد'})</h6>
+                ${postImageUrl ? `<img src="${postImageUrl}" class="post-img mt-2">` : ''}
+                <p class="small text-secondary mb-0 justified-text">${postMessage || ''}</p>
             </div>
-
             <h6 class="fw-bold text-dark small mb-2"><i class="fa-solid fa-comment-dots me-1 text-success"></i> التعليقات والمساعدات:</h6>
-            <div class="mb-2" id="modal-comments-list-${post.id}">
-                ${commentsListHtml}
-            </div>
+            <div class="mb-2">${commentsListHtml}</div>
         `;
 
         let modalFooter = document.getElementById('commentsModalFooter');
         modalFooter.innerHTML = `
             <div class="w-100">
                 <div class="input-group mb-1">
-                    <input type="text" id="modal-comment-name-${post.id}" class="form-control form-control-sm" placeholder="اسمك الكريم...">
+                    <input type="text" id="modal-comment-name-${postIdSafe}" class="form-control form-control-sm" placeholder="اسمك الكريم...">
                 </div>
                 <div class="input-group mb-2">
-                    <textarea id="modal-comment-text-${post.id}" class="form-control form-control-sm" rows="2" placeholder="اكتب تعليقك أو مساعدتك..."></textarea>
-                    <button class="btn btn-success fw-bold px-3" type="button" onclick="addCommentToCloud('${post.id}')">
+                    <textarea id="modal-comment-text-${postIdSafe}" class="form-control form-control-sm" rows="2" placeholder="اكتب تعليقك أو مساعدتك..."></textarea>
+                    <button class="btn btn-success fw-bold px-3" type="button" onclick="addCommentToCloud('${postIdSafe}')">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </div>
@@ -550,121 +675,160 @@
             </div>
         `;
 
-        let commentsModal = new bootstrap.Modal(document.getElementById('commentsModal'));
-        commentsModal.show();
+        new bootstrap.Modal(document.getElementById('commentsModal')).show();
     }
 
-    function addCommentToCloud(postId) {
-        let nameInput = document.getElementById(`modal-comment-name-${postId}`);
-        let textInput = document.getElementById(`modal-comment-text-${postId}`);
-
-        let name = nameInput.value.trim();
-        let text = textInput.value.trim();
+    async function addCommentToCloud(postId) {
+        const postIdSafe = safeString(postId);
+        let nameInput = document.getElementById(`modal-comment-name-${postIdSafe}`);
+        let textInput = document.getElementById(`modal-comment-text-${postIdSafe}`);
+        let name = nameInput ? safeString(nameInput.value) : '';
+        let text = textInput ? safeString(textInput.value) : '';
 
         if (!name || !text) {
-            Swal.fire({ icon: 'warning', title: 'تنبيه', text: 'المرجو إدخال الاسم ونص التعليق معاً!', confirmButtonColor: '#198754' });
+            Swal.fire({
+                icon: 'warning',
+                title: 'تنبيه',
+                text: 'المرجو إدخال الاسم ونص التعليق معاً!',
+                confirmButtonColor: '#198754'
+            });
             return;
         }
 
-        document.getElementById('loadingOverlay').style.display = 'flex';
-        
-        let newComment = { user: name, text: text };
-
-        fetch(WEB_APP_URL, {
-            method: 'POST',
-            body: JSON.stringify({ action: "comment", id: postId, comment: newComment })
-        })
-        .then(res => res.json())
-        .then(data => {
-            document.getElementById('loadingOverlay').style.display = 'none';
-            if(data.status === "success") {
-                let post = posts.find(p => p.id.toString() === postId.toString());
-                if(post) {
-                    if(!post.comments) post.comments = [];
-                    post.comments.push(newComment);
-                }
-                openCommentsModal(postId);
-                Swal.fire({ icon: 'success', title: 'تم نشر التعليق بنجاح', toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
-            }
-        })
-        .catch(err => {
-            document.getElementById('loadingOverlay').style.display = 'none';
-            Swal.fire('خطأ', 'فشل إرسال التعليق للسحاب', 'error');
+        Swal.fire({
+            title: 'جاري إرسال التعليق...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
         });
-    }
 
-    // Handle Form Submit (New Post with Image upload support)
-    document.getElementById('postForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const type = document.getElementById('postType').value;
-        const category = document.getElementById('postCategory').value;
-        const name = document.getElementById('postName').value;
-        const city = document.getElementById('postCity').value;
-        const phone = document.getElementById('postPhone').value;
-        const message = document.getElementById('postMessage').value;
-        const imageFile = document.getElementById('postImageFile').files[0];
-
-        let modalEl = document.getElementById('addPostModal');
-        let modal = bootstrap.Modal.getInstance(modalEl);
-        modal.hide();
-
-        document.getElementById('loadingOverlay').style.display = 'flex';
-
-        function sendData(base64Image, fileName) {
-            const newPostData = {
-                action: "add",
-                id: Date.now().toString(),
-                type,
-                category,
-                name,
-                city,
-                phone,
-                message,
-                image: base64Image,
-                imageName: fileName,
-                date: new Date().toISOString().split('T')[0],
-                comments: []
-            };
-
-            fetch(WEB_APP_URL, {
+        try {
+            let response = await fetch(WEB_APP_URL, {
                 method: 'POST',
-                body: JSON.stringify(newPostData)
-            })
-            .then(res => res.json())
-            .then(response => {
-                document.getElementById('loadingOverlay').style.display = 'none';
-                if(response.status === "success") {
-                    newPostData.imageUrl = response.imageUrl || "";
-                    posts.push(newPostData);
-                    if(isAdminLoggedIn) renderAdminDashboard();
-                    else renderPosts();
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    action: "addComment", 
+                    postId: postIdSafe, 
+                    user: name, 
+                    text: text 
+                })
+            });
 
-                    document.getElementById('postForm').reset();
-                    Swal.fire({ icon: 'success', title: 'تم بنجاح!', text: 'تم نشر إعلانك على السحاب بنجاح.', timer: 2000, showConfirmButton: false });
-                } else {
-                    Swal.fire('خطأ', response.message || 'حدث خطأ أثناء الرفع', 'error');
-                }
-            })
-            .catch(err => {
-                document.getElementById('loadingOverlay').style.display = 'none';
-                Swal.fire('خطأ', 'تعذر الاتصال بالخادم السحابي', 'error');
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            await fetchPostsFromCloud();
+            openCommentsModal(postIdSafe);
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'تم نشر التعليق بنجاح',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 2000
+            });
+        } catch (e) {
+            console.error('Erreur lors de l\'ajout du commentaire:', e);
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: 'فشل إرسال التعليق: ' + e.message,
+                confirmButtonColor: '#dc3545'
             });
         }
+    }
 
-        if (imageFile) {
-            const reader = new FileReader();
-            reader.readAsDataURL(imageFile);
-            reader.onload = function () {
-                sendData(reader.result, imageFile.name);
-            };
-            reader.onerror = function (error) {
-                document.getElementById('loadingOverlay').style.display = 'none';
-                Swal.fire('خطأ', 'فشل قراءة الملف المرفق', 'error');
-            };
-        } else {
-            sendData(null, null);
+    document.getElementById('postForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const type = safeString(document.getElementById('postType').value);
+        const category = safeString(document.getElementById('postCategory').value);
+        const name = safeString(document.getElementById('postName').value);
+        const city = safeString(document.getElementById('postCity').value);
+        const phone = safeString(document.getElementById('postPhone').value);
+        const message = safeString(document.getElementById('postMessage').value);
+        const fileInput = document.getElementById('postImageFile');
+
+        let imageData = "";
+        let imageName = "";
+        let imageType = "";
+
+        Swal.fire({
+            title: 'جاري نشر الإعلان في السحاب...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+        });
+
+        if (fileInput.files && fileInput.files[0]) {
+            try {
+                let file = fileInput.files[0];
+                imageName = file.name;
+                imageType = file.type;
+                imageData = await toBase64(file);
+            } catch (err) {
+                console.error('Erreur de conversion d\'image:', err);
+            }
         }
+
+        let payload = {
+            action: "addPost",
+            type: type || "ضائع",
+            category: category || "أغراض أخرى",
+            name: name || "مجهول",
+            city: city || "غير محدد",
+            phone: phone || "0000000000",
+            message: message || "",
+            image: imageData || "",
+            imageName: imageName || "",
+            imageType: imageType || "",
+            date: new Date().toISOString().split('T')[0]
+        };
+
+        try {
+            let response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            await fetchPostsFromCloud();
+            this.reset();
+            
+            const modal = bootstrap.Modal.getInstance(document.getElementById('addPostModal'));
+            if (modal) modal.hide();
+
+            Swal.fire({
+                icon: 'success',
+                title: 'تم بنجاح!',
+                text: 'تم نشر إعلانك على السحاب.',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        } catch(err) {
+            console.error('Erreur lors de la publication:', err);
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: 'حدث خطأ أثناء النشر: ' + err.message,
+                confirmButtonColor: '#dc3545'
+            });
+        }
+    });
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
     });
 
     async function openAdminLogin() {
@@ -688,12 +852,17 @@
             Swal.fire({
                 icon: 'success',
                 title: 'مرحباً بك يا Seddik',
-                text: 'تم ربط لوحة التحكم بالسحاب مباشرة.',
+                text: 'تم فتح لوحة التحكم السحابية.',
                 timer: 2000,
                 showConfirmButton: false
             });
-        } else if (password !== undefined) {
-            Swal.fire('خطأ', 'كلمة المرور غير صحيحة!', 'error');
+        } else if (password !== undefined && password !== null && password !== '') {
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: 'كلمة المرور غير صحيحة!',
+                confirmButtonColor: '#dc3545'
+            });
         }
     }
 
@@ -705,27 +874,34 @@
     }
 
     function renderAdminDashboard() {
-        document.getElementById('statTotal').innerText = posts.length;
+        document.getElementById('statTotal').innerText = Array.isArray(posts) ? posts.length : 0;
         const adminList = document.getElementById('adminPostsList');
         adminList.innerHTML = '';
 
-        if (posts.length === 0) {
-            adminList.innerHTML = `<p class="text-center text-muted">لا توجد أي بيانات حالياً في السحاب.</p>`;
+        if (!Array.isArray(posts) || posts.length === 0) {
+            adminList.innerHTML = `<p class="text-center text-muted">لا توجد أي بيانات حالياً.</p>`;
             return;
         }
 
         posts.slice().reverse().forEach(post => {
+            const postId = safeString(post.id);
+            const postType = safeString(post.type);
+            const postCategory = safeString(post.category);
+            const postName = safeString(post.name);
+            const postCity = safeString(post.city);
+            const postPhone = safeString(post.phone);
+
             let item = document.createElement('div');
             item.className = 'card mb-2 p-2 shadow-sm border-start border-danger border-4';
             item.innerHTML = `
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <span class="badge bg-secondary mb-1">${post.type} - ${post.category || ''}</span>
-                        <h6 class="m-0 fw-bold text-dark">${post.name} (${post.city})</h6>
-                        <small class="text-muted">${post.phone}</small>
+                        <span class="badge bg-secondary mb-1">${postType || ''} - ${postCategory || ''}</span>
+                        <h6 class="m-0 fw-bold text-dark">${postName || ''} (${postCity || ''})</h6>
+                        <small class="text-muted">${postPhone || ''}</small>
                     </div>
                     <div>
-                        <button class="btn btn-sm btn-outline-danger" onclick="deletePost('${post.id}')">
+                        <button class="btn btn-sm btn-outline-danger" onclick="deletePost('${postId}')">
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </div>
@@ -735,36 +911,101 @@
         });
     }
 
-    function deletePost(id) {
+    async function deletePost(id) {
+        const postId = safeString(id);
+        if (!postId) {
+            Swal.fire({
+                icon: 'error',
+                title: 'خطأ',
+                text: 'معرف الإعلان غير صحيح',
+                confirmButtonColor: '#dc3545'
+            });
+            return;
+        }
+
         Swal.fire({
             title: 'هل أنت متأكد من الحذف؟',
-            text: "سيتم حذف الإعلان نهائياً من Google Sheets",
+            text: "سيتم حذف الإعلان نهائياً من السحاب",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6c757d',
             confirmButtonText: 'نعم، احذف',
             cancelButtonText: 'إلغاء'
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                document.getElementById('loadingOverlay').style.display = 'flex';
-                fetch(WEB_APP_URL, {
-                    method: 'POST',
-                    body: JSON.stringify({ action: "delete", id: id })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    document.getElementById('loadingOverlay').style.display = 'none';
-                    if(data.status === "success") {
-                        posts = posts.filter(p => p.id.toString() === id.toString() ? false : true);
-                        renderAdminDashboard();
-                        Swal.fire('تم الحذف!', 'تمت إزالة العنصر من السحاب بنجاح.', 'success');
-                    }
-                })
-                .catch(err => {
-                    document.getElementById('loadingOverlay').style.display = 'none';
-                    Swal.fire('خطأ', 'فشل الحذف من السحاب', 'error');
+                Swal.fire({
+                    title: 'جاري الحذف...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
                 });
+                try {
+                    await fetch(WEB_APP_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ action: "deletePost", postId: postId })
+                    });
+                    await fetchPostsFromCloud();
+                    renderAdminDashboard();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم الحذف!',
+                        text: 'تمت إزالة العنصر بنجاح.',
+                        confirmButtonColor: '#198754'
+                    });
+                } catch (e) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: 'فشل حذف العنصر: ' + e.message,
+                        confirmButtonColor: '#dc3545'
+                    });
+                }
+            }
+        });
+    }
+
+    async function clearAllData() {
+        Swal.fire({
+            title: 'تحذير خطير!',
+            text: "هل تريد حقاً تفريغ قاعدة البيانات بالكامل؟",
+            icon: 'error',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            confirmButtonText: 'نعم، مسح الكل',
+            cancelButtonText: 'إلغاء'
+        }).then(async (result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'جاري التفريغ...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+                try {
+                    await fetch(WEB_APP_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ action: "clearAll" })
+                    });
+                    await fetchPostsFromCloud();
+                    renderAdminDashboard();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'تم التفريغ!',
+                        text: 'تم حذف جميع البيانات بنجاح.',
+                        confirmButtonColor: '#198754'
+                    });
+                } catch (e) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        text: 'فشل تفريغ البيانات: ' + e.message,
+                        confirmButtonColor: '#dc3545'
+                    });
+                }
             }
         });
     }
@@ -777,14 +1018,18 @@
     }
 
     function triggerFilter() {
-        let text = document.getElementById('searchInput').value;
-        let typeVal = document.getElementById('filterType').value;
-        let cat = document.getElementById('filterCategory').value;
-        let city = document.getElementById('filterCity').value;
+        let text = safeString(document.getElementById('searchInput').value);
+        let typeVal = safeString(document.getElementById('filterType').value);
+        let cat = safeString(document.getElementById('filterCategory').value);
+        let city = safeString(document.getElementById('filterCity').value);
         renderPosts(text, typeVal, cat, city);
     }
 
-    document.getElementById('searchInput').addEventListener('input', triggerFilter);
+    // Vérification initiale pour le chargement
+    document.addEventListener('DOMContentLoaded', function() {
+        // La landing page est affichée par défaut
+        console.log('Application "ضالتي" chargée avec succès!');
+    });
 </script>
 
 </body>
