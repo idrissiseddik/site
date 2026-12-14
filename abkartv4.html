@@ -1,0 +1,3037 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>صالح أبكر TV | Saleh Abkar</title>
+
+  <!-- Google Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5.3 RTL CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" />
+
+  <!-- Font Awesome 6.5 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <!-- SweetAlert2 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.min.css" />
+
+  <style>
+    :root {
+      --bg-primary: #0b1116;
+      --bg-secondary: #131c24;
+      --bg-card: #18232d;
+      --bg-card-hover: #1f2e3b;
+      --accent-emerald: #10b981;
+      --accent-emerald-dark: #059669;
+      --accent-gold: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --header-height: 112px;
+      --footer-total-height: 92px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* =====================================================================
+       FIXED TOP HEADER
+       ===================================================================== */
+    .app-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(11, 17, 22, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-emerald), #065f46);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+      font-family: 'Inter', 'Cairo', sans-serif;
+      font-weight: 600;
+    }
+
+    .cloud-sync-pill {
+      font-size: 0.65rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 700;
+    }
+
+    .cloud-sync-pill.syncing {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .cloud-sync-pill.offline {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .icon-action-btn {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 10px;
+      height: 34px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .icon-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-action-btn.active {
+      color: var(--accent-emerald);
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    /* Search & Category Filter Trigger */
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 34px 8px 30px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-emerald);
+      background-color: #17232c;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-icon-right {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      left: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      padding: 4px;
+      display: none;
+      cursor: pointer;
+    }
+
+    .filter-trigger-btn {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      max-width: 150px;
+      cursor: pointer;
+    }
+
+    .filter-trigger-btn.active-filter {
+      border-color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+    }
+
+    .filter-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       MAIN CONTENT AREA
+       ===================================================================== */
+    .main-content {
+      padding-top: calc(var(--header-height) + 12px);
+      padding-bottom: calc(var(--footer-total-height) + 24px);
+      padding-left: 10px;
+      padding-right: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .count-pill {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    /* Responsive Mobile Grid */
+    .video-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .video-grid-1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .video-grid-3 {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .video-grid-1 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .video-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .video-card.is-pinned {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .video-card:active {
+      transform: scale(0.97);
+    }
+
+    .video-card:hover {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+
+    .thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: linear-gradient(135deg, #101921, #1e2d3b);
+      overflow: hidden;
+    }
+
+    .video-grid-1 .thumb-box {
+      aspect-ratio: 16 / 9;
+    }
+
+    .thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      color: #6ee7b7;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px;
+    }
+
+    .duration-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(0, 0, 0, 0.84);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .pin-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #0b1116;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+
+    .fav-mini-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(11, 17, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    .fav-mini-btn.is-fav {
+      color: #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .play-overlay-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.16);
+      pointer-events: none;
+    }
+
+    .play-overlay-icon i {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.9);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      padding-left: 2px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .video-grid-1 .play-overlay-icon i {
+      width: 44px;
+      height: 44px;
+      font-size: 1rem;
+    }
+
+    .card-body-box {
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .video-grid-1 .card-body-box {
+      padding: 11px 12px;
+    }
+
+    .card-video-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-main);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .video-grid-1 .card-video-title {
+      font-size: 0.94rem;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      gap: 4px;
+    }
+
+    .video-grid-1 .card-meta-row {
+      font-size: 0.76rem;
+    }
+
+    .cat-mini-tag {
+      color: var(--accent-gold);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 66%;
+    }
+
+    /* =====================================================================
+       FIXED BOTTOM NAVIGATION + FIXED SIGNATURE FOOTER
+       ===================================================================== */
+    .bottom-fixed-stack {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      background: rgba(11, 17, 22, 0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-subtle);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .bottom-nav-bar {
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 8px 4px 8px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .nav-tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 5px 2px;
+      border-radius: 10px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .nav-tab-btn i {
+      font-size: 1.05rem;
+    }
+
+    .nav-tab-btn.active {
+      color: var(--accent-emerald);
+    }
+
+    .nav-tab-btn.active::after {
+      content: '';
+      width: 18px;
+      height: 3px;
+      background: var(--accent-emerald);
+      border-radius: 3px;
+      margin-top: 1px;
+    }
+
+    .nav-tab-btn.admin-unlocked {
+      color: var(--accent-gold);
+    }
+
+    .fav-badge-count {
+      position: absolute;
+      top: 1px;
+      right: 22%;
+      background: #ef4444;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 10px;
+      line-height: 1.35;
+    }
+
+    .signature-footer {
+      background: #070b0f;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: center;
+      padding: 4px 10px 6px 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .signature-footer span {
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       CUSTOM OVERLAYS & DRAWERS
+       ===================================================================== */
+    .custom-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .custom-backdrop.open {
+      display: flex;
+    }
+
+    .custom-drawer {
+      background-color: var(--bg-secondary);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 640px;
+      max-height: 84vh;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 16px 20px 16px;
+      overflow-y: auto;
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .sheet-drag-pill {
+      width: 42px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      margin: 0 auto 10px auto;
+    }
+
+    .combobox-option {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .combobox-option.selected {
+      border-color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .dark-input {
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      width: 100%;
+    }
+
+    .dark-input:focus {
+      outline: none;
+      border-color: var(--accent-emerald);
+    }
+
+    /* =====================================================================
+       ADMIN MANAGEMENT PANEL OVERLAY
+       ===================================================================== */
+    .admin-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 2500;
+      background-color: var(--bg-primary);
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .admin-overlay.open {
+      display: flex;
+    }
+
+    .admin-top-header {
+      background: linear-gradient(180deg, #131c24 0%, #0e161d 100%);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .admin-nav-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .admin-subtab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .admin-subtab-btn.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-gold);
+      color: #fcd34d;
+    }
+
+    .admin-scroll-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 12px 12px 32px 12px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .admin-stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .admin-stat-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      font-family: 'Inter', sans-serif;
+      line-height: 1.2;
+    }
+
+    .admin-section-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .admin-cat-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .admin-cat-chip.selected {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--accent-emerald);
+      color: #6ee7b7;
+    }
+
+    .admin-video-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-video-item.pinned-item {
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .admin-item-thumb {
+      width: 92px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #0b1116;
+      flex-shrink: 0;
+    }
+
+    .admin-ctrl-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .admin-ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* =====================================================================
+       FULL-VIEWPORT CINEMA PLAYER
+       ===================================================================== */
+    .cinema-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      z-index: 3000;
+      background-color: #000000;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cinema-overlay.open {
+      display: flex;
+    }
+
+    .cinema-top-bar {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.96) 0%, rgba(11, 17, 22, 0.88) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .cinema-circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .cinema-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cinema-video-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cinema-video-sub {
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cinema-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cinema-stage iframe,
+    .cinema-stage #ytPlayerMount {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .cinema-top-mask {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 65%, rgba(0, 0, 0, 0) 100%);
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .cinema-bottom-badge-shield {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      width: 96px;
+      height: 36px;
+      background: transparent;
+      z-index: 2;
+      pointer-events: auto;
+    }
+
+    .unmute-floating-btn {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(245, 158, 11, 0.95);
+      color: #0b1116;
+      border: none;
+      border-radius: 99px;
+      padding: 7px 16px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .cinema-bottom-bar {
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.98) 0%, rgba(11, 17, 22, 0.92) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 12px;
+      flex-shrink: 0;
+    }
+
+    .action-pill-btn {
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border-subtle);
+      background: #141e27;
+      color: var(--text-main);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .action-pill-btn.fav-active {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .action-pill-btn.fullscreen-btn {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .cinema-overlay.zoom-expanded .cinema-top-bar,
+    .cinema-overlay.zoom-expanded .cinema-bottom-bar {
+      padding: 6px 10px;
+    }
+
+    /* SweetAlert2 Dark Theme */
+    .swal2-popup {
+      background: #131c24 !important;
+      color: #f8fafc !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border-radius: 18px !important;
+      font-family: 'Cairo', 'Inter', sans-serif !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       FIXED TOP HEADER
+       ===================================================================== -->
+  <header class="app-header" id="appHeader">
+    <div style="max-width: 960px; margin: 0 auto;">
+      <!-- Row 1: Brand + Cloud Status + Shuffle + Grid Toggle -->
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <div class="brand-badge">
+            <i class="fa-solid fa-play"></i>
+          </div>
+          <div>
+            <div class="d-flex align-items-center gap-2">
+              <h1 class="brand-title" id="headerBrandTitle">صالح أبكر TV</h1>
+              <span class="cloud-sync-pill" id="cloudSyncBadge" title="حالة الاتصال بقاعدة البيانات">
+                <i class="fa-solid fa-cloud"></i> <span id="cloudSyncText">متصل</span>
+              </span>
+            </div>
+            <div class="brand-subtitle" id="headerBrandSubtitle">Saleh Abkar • @salehabkar1</div>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="icon-action-btn" id="btnRefreshCloud" title="تحديث من قاعدة البيانات">
+            <i class="fa-solid fa-rotate text-info" id="refreshCloudIcon"></i>
+          </button>
+          <button type="button" class="icon-action-btn" id="btnShuffle" title="تشغيل فيديو عشوائي">
+            <i class="fa-solid fa-shuffle text-warning"></i>
+            <span class="d-none d-sm-inline">عشوائي</span>
+          </button>
+          <button type="button" class="icon-action-btn active" id="btnGridToggle" title="تبديل العرض 1 / 3 أعمدة">
+            <i class="fa-solid fa-table-cells" id="gridToggleIcon"></i>
+            <span id="gridToggleLabel">3 أعمدة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Search Input + Custom Category Filter Trigger -->
+      <div class="d-flex align-items-center gap-2">
+        <div class="search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon-right"></i>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="ابحث في فيديوهات صالح أبكر..."
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search-btn" aria-label="مسح البحث">
+            <i class="fa-solid fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <button type="button" id="openCategorySheetBtn" class="filter-trigger-btn">
+          <i class="fa-solid fa-sliders text-warning"></i>
+          <span class="filter-trigger-text" id="selectedCategoryLabel">الكل</span>
+          <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; opacity: 0.8;"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT AREA
+       ===================================================================== -->
+  <main class="main-content" id="mainContent">
+    <div class="status-strip">
+      <div id="sectionHeading" class="fw-bold text-light">
+        <i class="fa-solid fa-clapperboard text-success ms-1"></i> جميع الفيديوهات
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <button type="button" id="resetFilterChip" class="btn btn-sm btn-outline-warning py-0 px-2 d-none" style="font-size: 0.72rem; border-radius: 99px;">
+          <i class="fa-solid fa-rotate-left"></i> مسح الفلتر
+        </button>
+        <span class="count-pill" id="videoCountBadge">22 فيديو</span>
+      </div>
+    </div>
+
+    <!-- Video Cards Grid -->
+    <div id="videoContainer" class="video-grid-3"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="text-center py-5 d-none">
+      <div class="mb-3" style="font-size: 2.6rem; color: var(--text-muted);">
+        <i class="fa-regular fa-folder-open"></i>
+      </div>
+      <h6 class="fw-bold text-light mb-1">لا توجد فيديوهات مطابقة</h6>
+      <p class="small text-secondary mb-3">جرّب تغيير كلمة البحث أو اختيار تصنيف آخر</p>
+      <button type="button" id="emptyResetBtn" class="btn btn-sm btn-success rounded-pill px-4 fw-bold">
+        عرض جميع الفيديوهات
+      </button>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       FIXED BOTTOM NAVIGATION + FIXED SIGNATURE FOOTER
+       ===================================================================== -->
+  <div class="bottom-fixed-stack" id="bottomStack">
+    <nav class="bottom-nav-bar" aria-label="التنقل الرئيسي">
+      <button type="button" class="nav-tab-btn active" id="tabAll">
+        <i class="fa-solid fa-house"></i>
+        <span>الرئيسية</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" id="tabFavorites">
+        <i class="fa-solid fa-heart"></i>
+        <span class="fav-badge-count d-none" id="favNavCount">0</span>
+        <span>المفضلة</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" id="tabAdd">
+        <i class="fa-solid fa-circle-plus"></i>
+        <span>إضافة فيديو</span>
+      </button>
+
+      <button type="button" class="nav-tab-btn" id="tabAdmin">
+        <i class="fa-solid fa-user-shield" id="adminTabIcon"></i>
+        <span>الإدارة</span>
+      </button>
+    </nav>
+
+    <footer class="signature-footer">
+      Développé par <span>M.Seddik ELidrissi</span>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       CUSTOM BOTTOM-SHEET: CATEGORY COMBOBOX FILTER
+       ===================================================================== -->
+  <div class="custom-backdrop" id="categoryBackdrop">
+    <div class="custom-drawer" role="dialog" aria-modal="true" aria-labelledby="catDrawerTitle">
+      <div class="sheet-drag-pill"></div>
+      <div class="d-flex align-items-center justify-content-between pb-2 mb-3 border-bottom border-secondary border-opacity-25">
+        <h6 class="fw-bold m-0" id="catDrawerTitle">
+          <i class="fa-solid fa-layer-group text-warning ms-2"></i> اختر التصنيف
+        </h6>
+        <button type="button" class="btn btn-sm btn-outline-secondary rounded-circle" id="closeCategoryDrawerBtn" style="width: 30px; height: 30px; padding: 0;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="mb-3">
+        <input
+          type="text"
+          id="categorySearchInput"
+          class="dark-input"
+          placeholder="ابحث أو اكتب اسم تصنيف مخصص..."
+          autocomplete="off"
+        />
+      </div>
+
+      <div id="categoryOptionsList"></div>
+
+      <div id="customCategoryApplyBox" class="d-none mt-2">
+        <button type="button" id="applyCustomCategoryFilterBtn" class="btn btn-warning w-100 fw-bold rounded-3">
+          <i class="fa-solid fa-filter ms-1"></i> تصفية حسب: <span id="customCategoryPreviewText"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ADMIN MANAGEMENT PANEL OVERLAY (PASSWORD: "Seddik")
+       ===================================================================== -->
+  <div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true">
+    <div class="admin-top-header">
+      <div style="max-width: 860px; margin: 0 auto;">
+        <div class="d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <div class="brand-badge" style="background: linear-gradient(135deg, #f59e0b, #b45309);">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <h5 class="fw-bold m-0 text-light" style="font-size: 1rem;">لوحة تحكم الإدارة الشاملة</h5>
+              <div class="small text-warning" style="font-size: 0.72rem;">مرتبطة مباشرة بـ Google Sheets</div>
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center gap-1">
+            <button type="button" class="icon-action-btn text-danger" id="adminLockLogoutBtn" title="قفل الإدارة وتسجيل الخروج">
+              <i class="fa-solid fa-lock"></i>
+              <span>قفل</span>
+            </button>
+            <button type="button" class="icon-action-btn" id="closeAdminPanelBtn" title="العودة للتطبيق">
+              <i class="fa-solid fa-xmark"></i>
+              <span>إغلاق</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Navigation Sub-Tabs -->
+        <div class="admin-nav-pills">
+          <button type="button" class="admin-subtab-btn active" data-admin-tab="videos">
+            <i class="fa-solid fa-film"></i>
+            <span>الفيديوهات</span>
+          </button>
+          <button type="button" class="admin-subtab-btn" data-admin-tab="add">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>إضافة فيديو</span>
+          </button>
+          <button type="button" class="admin-subtab-btn" data-admin-tab="categories">
+            <i class="fa-solid fa-tags"></i>
+            <span>التصنيفات</span>
+          </button>
+          <button type="button" class="admin-subtab-btn" data-admin-tab="settings">
+            <i class="fa-solid fa-sliders"></i>
+            <span>الإعدادات</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-scroll-body">
+      <!-- Dashboard Summary Stats -->
+      <div class="row g-2 mb-3">
+        <div class="col-4">
+          <div class="admin-stat-card">
+            <div class="admin-stat-num text-success" id="adminStatVideos">22</div>
+            <div class="small text-secondary fw-bold">فيديو</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="admin-stat-card">
+            <div class="admin-stat-num text-warning" id="adminStatCategories">3</div>
+            <div class="small text-secondary fw-bold">تصنيفات</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="admin-stat-card">
+            <div class="admin-stat-num text-danger" id="adminStatFavorites">0</div>
+            <div class="small text-secondary fw-bold">المفضلة</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: COMPLETE VIDEO MANAGER -->
+      <section id="adminTabVideos">
+        <div class="admin-section-card">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <h6 class="fw-bold m-0 text-light">
+              <i class="fa-solid fa-list-check text-warning ms-1"></i> إدارة وترتيب الفيديوهات
+            </h6>
+            <span class="badge bg-dark border border-secondary border-opacity-25" id="adminFilteredCount">22</span>
+          </div>
+
+          <div class="d-flex gap-2 mb-3">
+            <input type="text" id="adminVideoSearchInput" class="dark-input" placeholder="ابحث بالعنوان أو التصنيف أو المعرّف..." />
+            <button type="button" id="adminQuickAddSwitchBtn" class="btn btn-success fw-bold rounded-3 px-3 text-nowrap">
+              <i class="fa-solid fa-plus"></i> جديد
+            </button>
+          </div>
+
+          <div id="adminVideosListContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADD NEW VIDEO -->
+      <section id="adminTabAdd" class="d-none">
+        <div class="admin-section-card">
+          <h6 class="fw-bold mb-3 text-light">
+            <i class="fa-solid fa-circle-plus text-success ms-1"></i> إضافة فيديو جديد للتطبيق
+          </h6>
+
+          <div class="mb-2">
+            <label class="small fw-bold text-secondary mb-1 d-block">رابط فيديو يوتيوب أو المعرّف (YouTube URL / ID) *</label>
+            <input type="text" id="adminNewUrl" dir="ltr" class="dark-input" placeholder="https://youtu.be/... أو wYNtxPx9tcM" />
+          </div>
+
+          <div id="adminNewThumbPreviewBox" class="mb-3 d-none">
+            <div class="small text-success fw-bold mb-1"><i class="fa-solid fa-circle-check"></i> معاينة الصورة المصغرة:</div>
+            <img id="adminNewThumbImg" src="" alt="معاينة" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid rgba(16,185,129,0.4);" />
+          </div>
+
+          <div class="mb-2">
+            <label class="small fw-bold text-secondary mb-1 d-block">عنوان الفيديو *</label>
+            <input type="text" id="adminNewTitle" class="dark-input" placeholder="اكتب عنوان الفيديو..." />
+          </div>
+
+          <div class="mb-2">
+            <label class="small fw-bold text-secondary mb-1 d-block">التصنيف *</label>
+            <input type="text" id="adminNewCategory" class="dark-input mb-2" value="حكم وعبر" />
+            <div id="adminNewCategoryChips" class="d-flex flex-wrap gap-1"></div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="small fw-bold text-secondary mb-1 d-block">المدة (مثال 02:15)</label>
+              <input type="text" id="adminNewDuration" dir="ltr" class="dark-input" value="02:00" />
+            </div>
+            <div class="col-6">
+              <label class="small fw-bold text-secondary mb-1 d-block">المشاهدات / الوسم</label>
+              <input type="text" id="adminNewViews" dir="ltr" class="dark-input" value="جديد" />
+            </div>
+          </div>
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="adminNewPinned" />
+            <label class="form-check-label small fw-bold text-warning" for="adminNewPinned">
+              <i class="fa-solid fa-thumbtack ms-1"></i> تثبيت الفيديو في أعلى الصفحة الرئيسية
+            </label>
+          </div>
+
+          <button type="button" id="adminSubmitNewVideoBtn" class="btn btn-success w-100 fw-bold py-2 rounded-3">
+            <i class="fa-solid fa-floppy-disk ms-1"></i> حفظ ونشر الفيديو في Google Sheets
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 3: CATEGORY MANAGEMENT -->
+      <section id="adminTabCategories" class="d-none">
+        <div class="admin-section-card">
+          <h6 class="fw-bold mb-2 text-light">
+            <i class="fa-solid fa-folder-plus text-warning ms-1"></i> إضافة تصنيف جديد
+          </h6>
+          <div class="d-flex gap-2 mb-3">
+            <input type="text" id="adminAddCatInput" class="dark-input" placeholder="اسم التصنيف الجديد (مثلاً: قصص الأنبياء)..." />
+            <button type="button" id="adminAddCatBtn" class="btn btn-warning fw-bold rounded-3 px-3 text-nowrap">
+              <i class="fa-solid fa-plus"></i> إضافة
+            </button>
+          </div>
+
+          <h6 class="fw-bold mb-2 text-light">
+            <i class="fa-solid fa-tags text-success ms-1"></i> التصنيفات الحالية
+          </h6>
+          <div id="adminCategoriesManageList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: APP SETTINGS & BACKUP -->
+      <section id="adminTabSettings" class="d-none">
+        <div class="admin-section-card">
+          <h6 class="fw-bold mb-3 text-light">
+            <i class="fa-solid fa-gear text-warning ms-1"></i> إعدادات وهوية التطبيق
+          </h6>
+
+          <div class="mb-2">
+            <label class="small fw-bold text-secondary mb-1 d-block">اسم التطبيق الرئيسي</label>
+            <input type="text" id="settingAppTitle" class="dark-input" />
+          </div>
+
+          <div class="mb-2">
+            <label class="small fw-bold text-secondary mb-1 d-block">العنوان الفرعي / اسم القناة</label>
+            <input type="text" id="settingAppSubtitle" dir="ltr" class="dark-input" />
+          </div>
+
+          <div class="mb-3">
+            <label class="small fw-bold text-secondary mb-1 d-block">نمط العرض الافتراضي للشبكة</label>
+            <div class="d-flex gap-2">
+              <button type="button" class="admin-cat-chip flex-grow-1 justify-content-center py-2" data-setting-grid="3" id="settingGrid3Btn">
+                <i class="fa-solid fa-table-cells"></i> 3 أعمدة (شبكة مدمجة)
+              </button>
+              <button type="button" class="admin-cat-chip flex-grow-1 justify-content-center py-2" data-setting-grid="1" id="settingGrid1Btn">
+                <i class="fa-solid fa-square"></i> عمود واحد (بطاقات كبيرة)
+              </button>
+            </div>
+          </div>
+
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="settingEnablePublicAdd" />
+            <label class="form-check-label small fw-bold" for="settingEnablePublicAdd">
+              إظهار زر "إضافة فيديو" للزوار في الشريط السفلي
+            </label>
+          </div>
+
+          <button type="button" id="saveAppSettingsBtn" class="btn btn-success w-100 fw-bold py-2 rounded-3">
+            <i class="fa-solid fa-check-double ms-1"></i> حفظ الإعدادات ومزامنتها
+          </button>
+        </div>
+
+        <div class="admin-section-card">
+          <h6 class="fw-bold mb-3 text-light">
+            <i class="fa-solid fa-database text-info ms-1"></i> النسخ الاحتياطي وإعادة الضبط
+          </h6>
+          <div class="d-grid gap-2">
+            <button type="button" id="adminShuffleOrderBtn" class="btn btn-outline-warning fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-shuffle ms-1"></i> خلط ترتيب الفيديوهات عشوائياً
+            </button>
+            <button type="button" id="adminExportJsonBtn" class="btn btn-outline-success fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-file-export ms-1"></i> تصدير قاعدة البيانات كاملة (JSON)
+            </button>
+            <button type="button" id="adminImportJsonBtn" class="btn btn-outline-info fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-file-import ms-1"></i> استيراد قاعدة بيانات (JSON)
+            </button>
+            <button type="button" id="adminResetDefaultBtn" class="btn btn-outline-danger fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-rotate-left ms-1"></i> استعادة القائمة الافتراضية (22 فيديو)
+            </button>
+            <button type="button" id="adminClearAllBtn" class="btn btn-danger fw-bold py-2 rounded-3">
+              <i class="fa-solid fa-trash-can ms-1"></i> حذف جميع الفيديوهات (تصفير القائمة)
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       FULL-VIEWPORT CINEMA PLAYER OVERLAY (AUTOPLAY GARANTI)
+       ===================================================================== -->
+  <div class="cinema-overlay" id="cinemaOverlay" role="dialog" aria-modal="true">
+    <!-- Top Cinema Header -->
+    <div class="cinema-top-bar">
+      <button type="button" class="cinema-circle-btn" id="closeCinemaBtn" aria-label="إغلاق المشغل">
+        <i class="fa-solid fa-arrow-right"></i>
+      </button>
+
+      <div class="cinema-title-wrap">
+        <h5 class="cinema-video-title" id="playerVideoTitle"></h5>
+        <div class="cinema-video-sub">
+          <span id="playerCategoryBadge">تصنيف</span>
+          <span>•</span>
+          <span id="playerViewsText" dir="ltr"></span>
+        </div>
+      </div>
+
+      <button type="button" class="cinema-circle-btn" id="playerTopFavBtn" aria-label="مفضلة">
+        <i class="fa-regular fa-heart"></i>
+      </button>
+    </div>
+
+    <!-- Full-Screen Video Stage -->
+    <div class="cinema-stage" id="cinemaStage">
+      <div class="cinema-top-mask" aria-hidden="true"></div>
+      <button type="button" id="unmutePromptBtn" class="unmute-floating-btn">
+        <i class="fa-solid fa-volume-high"></i> اضغط لتشغيل الصوت
+      </button>
+      <div id="ytPlayerMount"></div>
+      <div class="cinema-bottom-badge-shield" aria-hidden="true"></div>
+    </div>
+
+    <!-- Bottom Cinema Controls -->
+    <div class="cinema-bottom-bar">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <button type="button" id="playerNativeFullscreenBtn" class="action-pill-btn fullscreen-btn flex-grow-1">
+          <i class="fa-solid fa-expand"></i> <span>ملء الشاشة</span>
+        </button>
+
+        <button type="button" id="playerFavBtn" class="action-pill-btn flex-grow-1">
+          <i class="fa-regular fa-heart"></i> <span>مفضلة</span>
+        </button>
+      </div>
+
+      <!-- Prev / Next Navigation -->
+      <div class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-25">
+        <button type="button" id="prevVideoBtn" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold">
+          <i class="fa-solid fa-forward-step ms-1"></i> السابق
+        </button>
+        <span class="small text-secondary fw-bold" id="playerIndexIndicator" dir="ltr">1 / 22</span>
+        <button type="button" id="nextVideoBtn" class="btn btn-sm btn-success rounded-pill px-3 fw-bold">
+          التالي <i class="fa-solid fa-backward-step me-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="importJsonInput" accept=".json,application/json" class="d-none" />
+
+  <!-- SweetAlert2 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.8/dist/sweetalert2.all.min.js"></script>
+
+  <!-- YouTube IFrame Player API pour Autoplay garanti -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+
+  <script>
+    /* =========================================================================
+       🔴🔴🔴 COLLE TON LIEN GOOGLE APPS SCRIPT ICI (ENTRE LES GUILLEMETS) 🔴🔴🔴
+       ========================================================================= */
+    var GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwDbdvlIPUlkncMA63r-Sbsh8zV0a9sTX2ezapWRC15zr6ha5LlP6WO9p3CTIWpom7i/exec';
+    /* ========================================================================= */
+
+    var ADMIN_PASSWORD = 'Seddik';
+
+    var STORAGE_KEYS = {
+      VIDEOS: 'saleh_abkar_videos_v6',
+      FAVORITES: 'saleh_abkar_favorites_v6',
+      CATEGORIES: 'saleh_abkar_categories_v6',
+      SETTINGS: 'saleh_abkar_settings_v6',
+      GRID_COLS: 'saleh_abkar_grid_cols_v6'
+    };
+
+    var DEFAULT_CATEGORIES = [
+      'حكم وعبر',
+      'خواطر إيمانية',
+      'تطوير الذات'
+    ];
+
+    var DEFAULT_SETTINGS = {
+      appTitle: 'صالح أبكر TV',
+      appSubtitle: 'Saleh Abkar • @salehabkar1',
+      defaultGridCols: 3,
+      enablePublicAdd: true
+    };
+
+    var DEFAULT_VIDEOS = [
+      { id: 'wYNtxPx9tcM', title: 'لن تفهم الحياة حتى تزور هذه الأماكن الثلاثة', category: 'حكم وعبر', duration: '01:14', views: '444K', pinned: false },
+      { id: 'BMYUFrvPdzk', title: 'الوسواس الخناس والنفس', category: 'خواطر إيمانية', duration: '03:02', views: '88K', pinned: false },
+      { id: 'u9G7-LgCu9c', title: 'علاج المناقرة', category: 'تطوير الذات', duration: '02:12', views: '510K', pinned: false },
+      { id: '_3oobkYOfv4', title: 'القلوب الطيبة كنز لا يُقدّر بثمن', category: 'تطوير الذات', duration: '03:21', views: '71K', pinned: false },
+      { id: 'QVXXryjVIhM', title: 'الكتمان؟!', category: 'تطوير الذات', duration: '02:04', views: '54K', pinned: false },
+      { id: 'q7lUi6qsPkc', title: 'حكمة مجنون: النساء ثلاثة', category: 'حكم وعبر', duration: '02:05', views: '227K', pinned: false },
+      { id: 'S3xy2q0XawY', title: 'رحلة الحكمة والعبرة | كلمات تلمس القلب وتفتح البصيرة', category: 'حكم وعبر', duration: '07:14', views: '121K', pinned: false },
+      { id: 'xHgROs4NnwY', title: 'كلمات تهز القلب وتطمئن الروح | دروس في الرضا وحسن الظن', category: 'خواطر إيمانية', duration: '04:22', views: '93K', pinned: false },
+      { id: 'rMJOC3iJVkI', title: 'لا تتوقف عن الدعاء', category: 'خواطر إيمانية', duration: '01:54', views: '1.6M', pinned: false },
+      { id: 'tzq6hFIFn0Q', title: 'الدنيا كالماء', category: 'حكم وعبر', duration: '00:50', views: '468K', pinned: false },
+      { id: 'rejeyBnYnqQ', title: 'بين حسن الظن وسوء الظن بالله تتغير حياتك كلها', category: 'خواطر إيمانية', duration: '01:34', views: '125K', pinned: false },
+      { id: 'iPylqNrDd1M', title: 'كلام الله', category: 'خواطر إيمانية', duration: '02:51', views: '330K', pinned: false },
+      { id: 'd4BDeA_s4u4', title: 'قصة وعبرة', category: 'حكم وعبر', duration: '05:43', views: '39K', pinned: false },
+      { id: 'iwZ1Jj5DOTc', title: 'قصة وعبرة - الجزء الثاني', category: 'حكم وعبر', duration: '03:03', views: '34K', pinned: false },
+      { id: 'LdDMe1TA1dw', title: 'درر الكلام وخواطر', category: 'حكم وعبر', duration: '02:34', views: '195K', pinned: false },
+      { id: 'nMaJMAYmcRw', title: 'خواطر تهز القلب قبل أن تغادر العين', category: 'حكم وعبر', duration: '03:26', views: '43K', pinned: false },
+      { id: 'AWzbPqn6mvs', title: 'خاطرة واحدة قد تغير شيئاً في قلبك', category: 'حكم وعبر', duration: '06:32', views: '79K', pinned: false },
+      { id: 'xeBg4lvt5j4', title: 'لن تتمنى المال ولا النجاح.. ستتمنى دقيقة واحدة فقط', category: 'خواطر إيمانية', duration: '00:23', views: '180K', pinned: false },
+      { id: 'SPp2SHZCJso', title: 'إلى حافظ القرآن الذي لا أحد يشجعه', category: 'خواطر إيمانية', duration: '00:52', views: '29K', pinned: false },
+      { id: 'iHPF80-uv0Q', title: 'الحياة مشاركة', category: 'تطوير الذات', duration: '00:58', views: '64K', pinned: false },
+      { id: 'V1adDMmOCJ0', title: 'حياتك', category: 'تطوير الذات', duration: '00:52', views: '48K', pinned: false },
+      { id: 'pUoUb4rjuqo', title: 'ثلاث نِعَم تُساوي الدنيا', category: 'خواطر إيمانية', duration: '00:47', views: '162K', pinned: false }
+    ];
+
+    var state = {
+      videos: DEFAULT_VIDEOS.slice(),
+      favorites: [],
+      categories: DEFAULT_CATEGORIES.slice(),
+      settings: Object.assign({}, DEFAULT_SETTINGS),
+      activeTab: 'all',
+      selectedCategory: 'الكل',
+      searchQuery: '',
+      gridCols: 3,
+      currentPlayingId: null,
+      isAdminAuthenticated: false,
+      adminActiveSubtab: 'videos',
+      adminSearchQuery: ''
+    };
+
+    var ytPlayer = null;
+    var isYtApiReady = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      isYtApiReady = true;
+    };
+
+    /* =====================================================================
+       GOOGLE SHEETS CLOUD DATABASE SYNC ENGINE
+       ===================================================================== */
+    function isCloudConfigured() {
+      return GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.indexOf('https://script.google.com/') === 0 && GOOGLE_SCRIPT_URL.indexOf('COLLE_TON_LIEN_ICI') === -1;
+    }
+
+    function setCloudBadgeStatus(mode, text) {
+      var badge = document.getElementById('cloudSyncBadge');
+      var label = document.getElementById('cloudSyncText');
+      if (!badge || !label) return;
+      badge.className = 'cloud-sync-pill' + (mode ? ' ' + mode : '');
+      label.textContent = text;
+    }
+
+    function fetchFromGoogleSheets(showToast) {
+      if (!isCloudConfigured()) {
+        setCloudBadgeStatus('offline', 'محلي');
+        return Promise.resolve();
+      }
+
+      setCloudBadgeStatus('syncing', 'جاري التحميل...');
+      var refreshIcon = document.getElementById('refreshCloudIcon');
+      if (refreshIcon) refreshIcon.classList.add('fa-spin');
+
+      return fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now())
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.status === 'success') {
+            if (Array.isArray(data.videos)) {
+              state.videos = data.videos;
+              safeSetStorage(STORAGE_KEYS.VIDEOS, JSON.stringify(state.videos));
+            }
+            if (Array.isArray(data.categories) && data.categories.length > 0) {
+              state.categories = data.categories;
+              safeSetStorage(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+            }
+            if (data.settings && typeof data.settings === 'object') {
+              state.settings = Object.assign({}, DEFAULT_SETTINGS, data.settings);
+              safeSetStorage(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+            }
+
+            applySettingsToUI();
+            renderVideos();
+            if (document.getElementById('adminOverlay').classList.contains('open')) {
+              updateAdminStats();
+              renderAdminVideosList();
+              renderAdminCategoriesList();
+              populateAdminSettingsForm();
+            }
+
+            setCloudBadgeStatus('', 'متصل');
+            if (showToast) {
+              Swal.fire({ icon: 'success', title: 'تم تحديث البيانات من Google Sheets', timer: 1200, showConfirmButton: false });
+            }
+          } else {
+            setCloudBadgeStatus('offline', 'خطأ مزامنة');
+          }
+        })
+        .catch(function () {
+          setCloudBadgeStatus('offline', 'وضع محلي');
+        })
+        .finally(function () {
+          if (refreshIcon) refreshIcon.classList.remove('fa-spin');
+        });
+    }
+
+    function pushToGoogleSheets() {
+      if (!isCloudConfigured()) return Promise.resolve();
+
+      setCloudBadgeStatus('syncing', 'جاري الحفظ...');
+
+      return fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          videos: state.videos,
+          categories: state.categories,
+          settings: state.settings
+        })
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (data && data.status === 'success') {
+            setCloudBadgeStatus('', 'تم الحفظ');
+          } else {
+            setCloudBadgeStatus('offline', 'فشل الحفظ');
+          }
+        })
+        .catch(function () {
+          setCloudBadgeStatus('offline', 'فشل الحفظ');
+        });
+    }
+
+    /* =====================================================================
+       LOCAL CACHE & PERSISTENCE HELPERS
+       ===================================================================== */
+    function safeGetStorage(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    function safeSetStorage(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function loadLocalCache() {
+      try {
+        var vRaw = safeGetStorage(STORAGE_KEYS.VIDEOS);
+        if (vRaw) {
+          var pv = JSON.parse(vRaw);
+          if (Array.isArray(pv)) state.videos = pv;
+        }
+        var cRaw = safeGetStorage(STORAGE_KEYS.CATEGORIES);
+        if (cRaw) {
+          var pc = JSON.parse(cRaw);
+          if (Array.isArray(pc) && pc.length > 0) state.categories = pc;
+        }
+        var sRaw = safeGetStorage(STORAGE_KEYS.SETTINGS);
+        if (sRaw) {
+          var ps = JSON.parse(sRaw);
+          if (ps && typeof ps === 'object') state.settings = Object.assign({}, DEFAULT_SETTINGS, ps);
+        }
+        var fRaw = safeGetStorage(STORAGE_KEYS.FAVORITES);
+        if (fRaw) {
+          var pf = JSON.parse(fRaw);
+          if (Array.isArray(pf)) state.favorites = pf;
+        }
+      } catch (e) {}
+
+      var savedCols = safeGetStorage(STORAGE_KEYS.GRID_COLS);
+      if (savedCols === '1' || savedCols === '3') {
+        state.gridCols = parseInt(savedCols, 10);
+      } else {
+        state.gridCols = state.settings.defaultGridCols || 3;
+      }
+    }
+
+    function saveVideos() {
+      safeSetStorage(STORAGE_KEYS.VIDEOS, JSON.stringify(state.videos));
+      pushToGoogleSheets();
+    }
+
+    function saveCategories() {
+      safeSetStorage(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+      pushToGoogleSheets();
+    }
+
+    function saveSettings() {
+      safeSetStorage(STORAGE_KEYS.SETTINGS, JSON.stringify(state.settings));
+      pushToGoogleSheets();
+    }
+
+    function saveFavorites() {
+      safeSetStorage(STORAGE_KEYS.FAVORITES, JSON.stringify(state.favorites));
+    }
+
+    /* =====================================================================
+       UTILITIES
+       ===================================================================== */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function extractYouTubeId(url) {
+      if (!url) return null;
+      var trimmed = url.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+      var regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+      var match = trimmed.match(regex);
+      return match ? match[1] : null;
+    }
+
+    function getAllCategoriesWithAll() {
+      var list = ['الكل'];
+      state.categories.forEach(function (c) {
+        if (c && list.indexOf(c) === -1) list.push(c);
+      });
+      state.videos.forEach(function (v) {
+        if (v.category && list.indexOf(v.category) === -1) {
+          list.push(v.category);
+        }
+      });
+      return list;
+    }
+
+    function getOrderedVideos() {
+      var pinned = [];
+      var normal = [];
+      state.videos.forEach(function (v) {
+        if (v.pinned) pinned.push(v);
+        else normal.push(v);
+      });
+      return pinned.concat(normal);
+    }
+
+    function getFilteredVideos() {
+      var q = state.searchQuery.trim().toLowerCase();
+      return getOrderedVideos().filter(function (v) {
+        if (state.activeTab === 'favorites' && state.favorites.indexOf(v.id) === -1) {
+          return false;
+        }
+        if (state.selectedCategory !== 'الكل' && v.category !== state.selectedCategory) {
+          return false;
+        }
+        if (q) {
+          var inTitle = v.title.toLowerCase().indexOf(q) !== -1;
+          var inCat = v.category.toLowerCase().indexOf(q) !== -1;
+          if (!inTitle && !inCat) return false;
+        }
+        return true;
+      });
+    }
+
+    function applySettingsToUI() {
+      document.title = state.settings.appTitle + ' | Saleh Abkar';
+      document.getElementById('headerBrandTitle').textContent = state.settings.appTitle;
+      document.getElementById('headerBrandSubtitle').textContent = state.settings.appSubtitle;
+
+      var tabAddBtn = document.getElementById('tabAdd');
+      if (tabAddBtn) {
+        tabAddBtn.classList.toggle('d-none', !state.settings.enablePublicAdd);
+      }
+
+      updateGridToggleUI();
+    }
+
+    function updateGridToggleUI() {
+      var label = document.getElementById('gridToggleLabel');
+      var icon = document.getElementById('gridToggleIcon');
+      if (label) label.textContent = state.gridCols === 1 ? 'عمود واحد' : '3 أعمدة';
+      if (icon) icon.className = state.gridCols === 1 ? 'fa-solid fa-square' : 'fa-solid fa-table-cells';
+    }
+
+    function updateFavBadge() {
+      var badge = document.getElementById('favNavCount');
+      if (!badge) return;
+      if (state.favorites.length > 0) {
+        badge.textContent = state.favorites.length;
+        badge.classList.remove('d-none');
+      } else {
+        badge.classList.add('d-none');
+      }
+    }
+
+    function handleThumbError(imgEl, videoId) {
+      if (!imgEl.dataset.triedMq) {
+        imgEl.dataset.triedMq = '1';
+        imgEl.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(videoId) + '/mqdefault.jpg';
+      } else {
+        imgEl.style.display = 'none';
+        var fb = imgEl.parentElement.querySelector('.thumb-fallback');
+        if (fb) fb.style.display = 'flex';
+      }
+    }
+
+    /* =====================================================================
+       RENDER MAIN VIDEO GRID
+       ===================================================================== */
+    function renderVideos() {
+      var container = document.getElementById('videoContainer');
+      var emptyState = document.getElementById('emptyState');
+      var countBadge = document.getElementById('videoCountBadge');
+      var heading = document.getElementById('sectionHeading');
+      var resetChip = document.getElementById('resetFilterChip');
+
+      if (!container) return;
+
+      container.className = state.gridCols === 1 ? 'video-grid-1' : 'video-grid-3';
+
+      var filtered = getFilteredVideos();
+      countBadge.textContent = filtered.length + ' فيديو';
+      updateFavBadge();
+
+      if (state.activeTab === 'favorites') {
+        heading.innerHTML = '<i class="fa-solid fa-heart text-danger ms-1"></i> الفيديوهات المفضلة';
+      } else if (state.selectedCategory !== 'الكل') {
+        heading.innerHTML = '<i class="fa-solid fa-tag text-warning ms-1"></i> ' + escapeHtml(state.selectedCategory);
+      } else {
+        heading.innerHTML = '<i class="fa-solid fa-clapperboard text-success ms-1"></i> جميع الفيديوهات';
+      }
+
+      if (state.selectedCategory !== 'الكل' || state.searchQuery.trim() !== '') {
+        resetChip.classList.remove('d-none');
+      } else {
+        resetChip.classList.add('d-none');
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('d-none');
+        return;
+      }
+
+      emptyState.classList.add('d-none');
+
+      var html = filtered.map(function (v) {
+        var isFav = state.favorites.indexOf(v.id) !== -1;
+        var thumbUrl = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/hqdefault.jpg';
+        return (
+          '<article class="video-card ' + (v.pinned ? 'is-pinned' : '') + '" data-video-id="' + escapeHtml(v.id) + '">' +
+            '<div class="thumb-box">' +
+              '<img src="' + thumbUrl + '" alt="' + escapeHtml(v.title) + '" loading="lazy" onerror="handleThumbError(this, \'' + escapeHtml(v.id) + '\')" />' +
+              '<div class="thumb-fallback"><i class="fa-solid fa-video mb-1"></i><span>صالح أبكر</span></div>' +
+              '<div class="play-overlay-icon"><i class="fa-solid fa-play"></i></div>' +
+              '<button type="button" class="fav-mini-btn ' + (isFav ? 'is-fav' : '') + '" data-fav-id="' + escapeHtml(v.id) + '" aria-label="مفضلة">' +
+                '<i class="' + (isFav ? 'fa-solid' : 'fa-regular') + ' fa-heart"></i>' +
+              '</button>' +
+              (v.pinned ? '<span class="pin-badge"><i class="fa-solid fa-thumbtack"></i> مثبت</span>' : '') +
+              '<span class="duration-badge">' + escapeHtml(v.duration || '') + '</span>' +
+            '</div>' +
+            '<div class="card-body-box">' +
+              '<h3 class="card-video-title">' + escapeHtml(v.title) + '</h3>' +
+              '<div class="card-meta-row">' +
+                '<span class="cat-mini-tag">' + escapeHtml(v.category) + '</span>' +
+                '<span dir="ltr">' + escapeHtml(v.views || '') + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      container.innerHTML = html;
+    }
+
+    function toggleFavorite(videoId) {
+      var idx = state.favorites.indexOf(videoId);
+      if (idx === -1) {
+        state.favorites.push(videoId);
+      } else {
+        state.favorites.splice(idx, 1);
+      }
+      saveFavorites();
+      renderVideos();
+      if (state.currentPlayingId === videoId) {
+        updatePlayerFavoriteUI(videoId);
+      }
+      if (document.getElementById('adminOverlay').classList.contains('open')) {
+        updateAdminStats();
+      }
+    }
+
+    /* =====================================================================
+       CINEMA FULLSCREEN PLAYER WITH GUARANTEED AUTOPLAY (IN-APP ONLY)
+       ===================================================================== */
+    function mountAndAutoplayVideo(videoId) {
+      var mountEl = document.getElementById('ytPlayerMount');
+      var unmuteBtn = document.getElementById('unmutePromptBtn');
+      if (unmuteBtn) unmuteBtn.style.display = 'none';
+
+      if (isYtApiReady && window.YT && window.YT.Player) {
+        if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          try {
+            ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+            ytPlayer.playVideo();
+            return;
+          } catch (e) {}
+        }
+
+        mountEl.innerHTML = '<div id="ytApiInnerFrame" style="width:100%;height:100%;"></div>';
+        ytPlayer = new YT.Player('ytApiInnerFrame', {
+          width: '100%',
+          height: '100%',
+          videoId: videoId,
+          host: 'https://www.youtube-nocookie.com',
+          playerVars: {
+            autoplay: 1,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            iv_load_policy: 3,
+            fs: 1,
+            controls: 1,
+            origin: window.location.origin
+          },
+          events: {
+            onReady: function (event) {
+              event.target.playVideo();
+              setTimeout(function () {
+                try {
+                  if (event.target.getPlayerState() !== YT.PlayerState.PLAYING) {
+                    event.target.mute();
+                    event.target.playVideo();
+                    if (unmuteBtn) unmuteBtn.style.display = 'inline-flex';
+                  }
+                } catch (err) {}
+              }, 900);
+            },
+            onStateChange: function (event) {
+              if (event.data === YT.PlayerState.ENDED) {
+                navigatePlayer(1);
+              }
+            }
+          }
+        });
+      } else {
+        ytPlayer = null;
+        mountEl.innerHTML =
+          '<iframe id="youtubeIframe" src="https://www.youtube-nocookie.com/embed/' +
+          encodeURIComponent(videoId) +
+          '?autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=1&controls=1" ' +
+          'title="مشغل فيديو صالح أبكر" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>';
+      }
+    }
+
+    function openVideoPlayer(videoId) {
+      var video = null;
+      for (var i = 0; i < state.videos.length; i++) {
+        if (state.videos[i].id === videoId) {
+          video = state.videos[i];
+          break;
+        }
+      }
+      if (!video) return;
+
+      state.currentPlayingId = videoId;
+
+      document.getElementById('playerVideoTitle').textContent = video.title;
+      document.getElementById('playerCategoryBadge').textContent = video.category;
+      document.getElementById('playerViewsText').textContent = (video.views || '') + ' • ' + (video.duration || '');
+
+      updatePlayerFavoriteUI(video.id);
+
+      var filtered = getFilteredVideos();
+      var currentIdx = -1;
+      for (var j = 0; j < filtered.length; j++) {
+        if (filtered[j].id === video.id) {
+          currentIdx = j;
+          break;
+        }
+      }
+      document.getElementById('playerIndexIndicator').textContent =
+        currentIdx !== -1 ? (currentIdx + 1) + ' / ' + filtered.length : '';
+
+      var overlay = document.getElementById('cinemaOverlay');
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      mountAndAutoplayVideo(video.id);
+    }
+
+    function closeVideoPlayer() {
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl && document.exitFullscreen) {
+        try { document.exitFullscreen(); } catch (e) {}
+      }
+      if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+        try { ytPlayer.stopVideo(); } catch (e) {}
+      }
+      ytPlayer = null;
+      document.getElementById('ytPlayerMount').innerHTML = '';
+      document.getElementById('unmutePromptBtn').style.display = 'none';
+
+      var overlay = document.getElementById('cinemaOverlay');
+      overlay.classList.remove('open', 'zoom-expanded');
+      if (!document.getElementById('adminOverlay').classList.contains('open')) {
+        document.body.style.overflow = '';
+      }
+      state.currentPlayingId = null;
+    }
+
+    function updatePlayerFavoriteUI(videoId) {
+      var favBtn = document.getElementById('playerFavBtn');
+      var topFavBtn = document.getElementById('playerTopFavBtn');
+      var isFav = state.favorites.indexOf(videoId) !== -1;
+      if (isFav) {
+        favBtn.classList.add('fav-active');
+        favBtn.innerHTML = '<i class="fa-solid fa-heart"></i> <span>في المفضلة</span>';
+        topFavBtn.innerHTML = '<i class="fa-solid fa-heart text-danger"></i>';
+      } else {
+        favBtn.classList.remove('fav-active');
+        favBtn.innerHTML = '<i class="fa-regular fa-heart"></i> <span>مفضلة</span>';
+        topFavBtn.innerHTML = '<i class="fa-regular fa-heart"></i>';
+      }
+    }
+
+    function toggleNativeFullscreen() {
+      var overlay = document.getElementById('cinemaOverlay');
+      var fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement;
+
+      if (!fsEl) {
+        if (overlay.requestFullscreen) {
+          overlay.requestFullscreen().catch(function () {
+            overlay.classList.toggle('zoom-expanded');
+          });
+        } else if (overlay.webkitRequestFullscreen) {
+          overlay.webkitRequestFullscreen();
+        } else {
+          overlay.classList.toggle('zoom-expanded');
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
+
+    function navigatePlayer(step) {
+      var filtered = getFilteredVideos();
+      if (filtered.length === 0 || !state.currentPlayingId) return;
+      var idx = -1;
+      for (var i = 0; i < filtered.length; i++) {
+        if (filtered[i].id === state.currentPlayingId) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx === -1) return;
+      var nextIdx = (idx + step + filtered.length) % filtered.length;
+      openVideoPlayer(filtered[nextIdx].id);
+    }
+
+    /* =====================================================================
+       CUSTOM CATEGORY DRAWER
+       ===================================================================== */
+    function openCategoryDrawer() {
+      var input = document.getElementById('categorySearchInput');
+      input.value = '';
+      renderCategoryOptions('');
+      document.getElementById('categoryBackdrop').classList.add('open');
+    }
+
+    function closeCategoryDrawer() {
+      document.getElementById('categoryBackdrop').classList.remove('open');
+    }
+
+    function renderCategoryOptions(filterText) {
+      var listEl = document.getElementById('categoryOptionsList');
+      var customBox = document.getElementById('customCategoryApplyBox');
+      var customPreview = document.getElementById('customCategoryPreviewText');
+
+      var allCats = getAllCategoriesWithAll();
+      var q = filterText.trim();
+      var matching = allCats.filter(function (c) {
+        return c.toLowerCase().indexOf(q.toLowerCase()) !== -1;
+      });
+
+      listEl.innerHTML = matching.map(function (cat) {
+        var count = cat === 'الكل'
+          ? state.videos.length
+          : state.videos.filter(function (v) { return v.category === cat; }).length;
+        var isSelected = state.selectedCategory === cat;
+
+        return (
+          '<div class="combobox-option ' + (isSelected ? 'selected' : '') + '" data-cat-value="' + escapeHtml(cat) + '">' +
+            '<div class="d-flex align-items-center gap-2">' +
+              '<i class="fa-solid ' + (cat === 'الكل' ? 'fa-border-all' : 'fa-tag') + '"></i>' +
+              '<span>' + escapeHtml(cat) + '</span>' +
+            '</div>' +
+            '<div class="d-flex align-items-center gap-2">' +
+              '<span class="badge bg-dark border border-secondary border-opacity-25">' + count + '</span>' +
+              (isSelected ? '<i class="fa-solid fa-circle-check text-success"></i>' : '') +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      var exactMatch = allCats.some(function (c) { return c.toLowerCase() === q.toLowerCase(); });
+      if (q.length > 0 && !exactMatch) {
+        customPreview.textContent = q;
+        customBox.classList.remove('d-none');
+      } else {
+        customBox.classList.add('d-none');
+      }
+    }
+
+    function selectCategoryFilter(catName) {
+      state.selectedCategory = catName;
+      var label = document.getElementById('selectedCategoryLabel');
+      var triggerBtn = document.getElementById('openCategorySheetBtn');
+      label.textContent = catName;
+      if (catName !== 'الكل') {
+        triggerBtn.classList.add('active-filter');
+      } else {
+        triggerBtn.classList.remove('active-filter');
+      }
+      closeCategoryDrawer();
+      renderVideos();
+    }
+
+    /* =====================================================================
+       PUBLIC QUICK ADD VIDEO DIALOG
+       ===================================================================== */
+    function openPublicAddVideoDialog() {
+      var catsHtml = state.categories.map(function (c) {
+        return '<button type="button" class="btn btn-sm btn-outline-warning rounded-pill m-1 swal-cat-chip" data-chip="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+      }).join('');
+
+      Swal.fire({
+        title: '<span style="font-size:1.1rem;">إضافة فيديو جديد</span>',
+        html:
+          '<div class="text-end">' +
+            '<label class="small fw-bold mb-1 d-block">رابط فيديو يوتيوب (YouTube URL) *</label>' +
+            '<input id="swalVideoUrl" type="url" dir="ltr" class="dark-input mb-2" placeholder="https://youtu.be/... أو youtube.com/watch?v=..." />' +
+            '<label class="small fw-bold mb-1 d-block">عنوان الفيديو *</label>' +
+            '<input id="swalVideoTitle" type="text" class="dark-input mb-2" placeholder="اكتب عنوان الفيديو..." />' +
+            '<label class="small fw-bold mb-1 d-block">التصنيف *</label>' +
+            '<input id="swalVideoCat" type="text" class="dark-input mb-1" value="' + escapeHtml(state.categories[0] || 'حكم وعبر') + '" />' +
+            '<div class="mb-2">' + catsHtml + '</div>' +
+          '</div>',
+        showCancelButton: true,
+        confirmButtonText: 'حفظ الفيديو',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#334155',
+        didOpen: function () {
+          var popup = Swal.getPopup();
+          popup.addEventListener('click', function (e) {
+            var chip = e.target.closest('.swal-cat-chip');
+            if (chip) {
+              document.getElementById('swalVideoCat').value = chip.getAttribute('data-chip');
+            }
+          });
+        },
+        preConfirm: function () {
+          var urlVal = document.getElementById('swalVideoUrl').value;
+          var titleVal = document.getElementById('swalVideoTitle').value.trim();
+          var catVal = document.getElementById('swalVideoCat').value.trim() || 'حكم وعبر';
+          var id = extractYouTubeId(urlVal);
+          if (!id) {
+            Swal.showValidationMessage('يرجى إدخال رابط YouTube صحيح');
+            return false;
+          }
+          if (!titleVal) {
+            Swal.showValidationMessage('يرجى كتابة عنوان الفيديو');
+            return false;
+          }
+          if (state.videos.some(function (v) { return v.id === id; })) {
+            Swal.showValidationMessage('هذا الفيديو موجود مسبقاً في القائمة');
+            return false;
+          }
+          return { id: id, title: titleVal, category: catVal };
+        }
+      }).then(function (res) {
+        if (res.isConfirmed && res.value) {
+          if (state.categories.indexOf(res.value.category) === -1) {
+            state.categories.push(res.value.category);
+          }
+          state.videos.unshift({
+            id: res.value.id,
+            title: res.value.title,
+            category: res.value.category,
+            duration: '02:00',
+            views: 'جديد',
+            pinned: false
+          });
+          saveVideos();
+          state.activeTab = 'all';
+          setActiveNavTab('all');
+          renderVideos();
+          Swal.fire({
+            icon: 'success',
+            title: 'تمت الإضافة وحفظها في قاعدة البيانات',
+            timer: 1300,
+            showConfirmButton: false
+          });
+        }
+      });
+    }
+
+    /* =====================================================================
+       ADMIN AUTHENTICATION & TOTAL CONTROL PANEL (PASSWORD: "Seddik")
+       ===================================================================== */
+    function handleAdminTabClick() {
+      if (state.isAdminAuthenticated) {
+        openAdminPanel();
+        return;
+      }
+
+      Swal.fire({
+        title: '<span style="font-size:1.12rem;"><i class="fa-solid fa-user-shield text-warning ms-1"></i> دخول لوحة الإدارة</span>',
+        html:
+          '<p class="small text-secondary mb-2">أدخل كلمة المرور للوصول إلى صلاحيات الإدارة الكاملة</p>' +
+          '<input id="adminPasswordInput" type="password" dir="ltr" class="dark-input text-center fw-bold" placeholder="••••••••" autocomplete="off" />',
+        showCancelButton: true,
+        confirmButtonText: 'دخول الإدارة',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#f59e0b',
+        cancelButtonColor: '#334155',
+        didOpen: function () {
+          var pwdInput = document.getElementById('adminPasswordInput');
+          if (pwdInput) {
+            pwdInput.focus();
+            pwdInput.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter') Swal.clickConfirm();
+            });
+          }
+        },
+        preConfirm: function () {
+          var entered = document.getElementById('adminPasswordInput').value;
+          if (entered !== ADMIN_PASSWORD) {
+            Swal.showValidationMessage('كلمة المرور غير صحيحة!');
+            return false;
+          }
+          return true;
+        }
+      }).then(function (result) {
+        if (result.isConfirmed) {
+          state.isAdminAuthenticated = true;
+          document.getElementById('tabAdmin').classList.add('admin-unlocked');
+          openAdminPanel();
+        }
+      });
+    }
+
+    function openAdminPanel() {
+      updateAdminStats();
+      switchAdminSubtab(state.adminActiveSubtab || 'videos');
+      populateAdminSettingsForm();
+      renderAdminNewCategoryChips();
+      renderAdminCategoriesList();
+      renderAdminVideosList();
+
+      document.getElementById('adminOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAdminPanel() {
+      document.getElementById('adminOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      renderVideos();
+    }
+
+    function lockAndLogoutAdmin() {
+      state.isAdminAuthenticated = false;
+      document.getElementById('tabAdmin').classList.remove('admin-unlocked');
+      closeAdminPanel();
+      Swal.fire({
+        icon: 'info',
+        title: 'تم قفل لوحة الإدارة',
+        timer: 1200,
+        showConfirmButton: false
+      });
+    }
+
+    function updateAdminStats() {
+      document.getElementById('adminStatVideos').textContent = state.videos.length;
+      document.getElementById('adminStatCategories').textContent = state.categories.length;
+      document.getElementById('adminStatFavorites').textContent = state.favorites.length;
+    }
+
+    function switchAdminSubtab(tabKey) {
+      state.adminActiveSubtab = tabKey;
+      var btns = document.querySelectorAll('[data-admin-tab]');
+      btns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-admin-tab') === tabKey);
+      });
+
+      document.getElementById('adminTabVideos').classList.toggle('d-none', tabKey !== 'videos');
+      document.getElementById('adminTabAdd').classList.toggle('d-none', tabKey !== 'add');
+      document.getElementById('adminTabCategories').classList.toggle('d-none', tabKey !== 'categories');
+      document.getElementById('adminTabSettings').classList.toggle('d-none', tabKey !== 'settings');
+
+      if (tabKey === 'videos') renderAdminVideosList();
+      if (tabKey === 'add') renderAdminNewCategoryChips();
+      if (tabKey === 'categories') renderAdminCategoriesList();
+      if (tabKey === 'settings') populateAdminSettingsForm();
+    }
+
+    function renderAdminVideosList() {
+      var listEl = document.getElementById('adminVideosListContainer');
+      var countBadge = document.getElementById('adminFilteredCount');
+      var q = state.adminSearchQuery.trim().toLowerCase();
+
+      var items = state.videos.filter(function (v) {
+        if (!q) return true;
+        return (
+          v.title.toLowerCase().indexOf(q) !== -1 ||
+          v.category.toLowerCase().indexOf(q) !== -1 ||
+          v.id.toLowerCase().indexOf(q) !== -1
+        );
+      });
+
+      countBadge.textContent = items.length + ' / ' + state.videos.length;
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="text-center text-secondary py-4 small">لا توجد نتائج مطابقة</div>';
+        return;
+      }
+
+      listEl.innerHTML = items.map(function (v) {
+        var realIndex = state.videos.findIndex(function (item) { return item.id === v.id; });
+        var thumbUrl = 'https://i.ytimg.com/vi/' + encodeURIComponent(v.id) + '/mqdefault.jpg';
+
+        return (
+          '<div class="admin-video-item ' + (v.pinned ? 'pinned-item' : '') + '">' +
+            '<div class="d-flex gap-2 align-items-start">' +
+              '<img src="' + thumbUrl + '" class="admin-item-thumb" alt="' + escapeHtml(v.title) + '" />' +
+              '<div class="flex-grow-1 min-w-0">' +
+                '<div class="d-flex align-items-center justify-content-between gap-1 mb-1">' +
+                  '<span class="badge bg-warning bg-opacity-25 text-warning" style="font-size:0.68rem;">' + escapeHtml(v.category) + '</span>' +
+                  '<span class="small text-secondary" dir="ltr" style="font-size:0.68rem;">#' + (realIndex + 1) + ' • ' + escapeHtml(v.id) + '</span>' +
+                '</div>' +
+                '<div class="fw-bold text-light small mb-1" style="line-height:1.35;">' +
+                  (v.pinned ? '<i class="fa-solid fa-thumbtack text-warning ms-1"></i>' : '') +
+                  escapeHtml(v.title) +
+                '</div>' +
+                '<div class="small text-secondary" style="font-size:0.7rem;" dir="ltr">' +
+                  escapeHtml(v.duration || '') + ' • ' + escapeHtml(v.views || '') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="d-flex flex-wrap gap-1 pt-2 border-top border-secondary border-opacity-25">' +
+              '<button type="button" class="admin-ctrl-btn text-success" data-admin-action="play" data-id="' + escapeHtml(v.id) + '">' +
+                '<i class="fa-solid fa-play"></i> معاينة' +
+              '</button>' +
+              '<button type="button" class="admin-ctrl-btn text-info" data-admin-action="edit" data-id="' + escapeHtml(v.id) + '">' +
+                '<i class="fa-solid fa-pen-to-square"></i> تعديل' +
+              '</button>' +
+              '<button type="button" class="admin-ctrl-btn ' + (v.pinned ? 'text-warning' : 'text-secondary') + '" data-admin-action="pin" data-id="' + escapeHtml(v.id) + '">' +
+                '<i class="fa-solid fa-thumbtack"></i> ' + (v.pinned ? 'إلغاء التثبيت' : 'تثبيت') +
+              '</button>' +
+              '<button type="button" class="admin-ctrl-btn" data-admin-action="up" data-id="' + escapeHtml(v.id) + '" ' + (realIndex === 0 ? 'disabled style="opacity:0.4;"' : '') + '>' +
+                '<i class="fa-solid fa-arrow-up"></i>' +
+              '</button>' +
+              '<button type="button" class="admin-ctrl-btn" data-admin-action="down" data-id="' + escapeHtml(v.id) + '" ' + (realIndex === state.videos.length - 1 ? 'disabled style="opacity:0.4;"' : '') + '>' +
+                '<i class="fa-solid fa-arrow-down"></i>' +
+              '</button>' +
+              '<button type="button" class="admin-ctrl-btn text-danger me-auto" data-admin-action="delete" data-id="' + escapeHtml(v.id) + '">' +
+                '<i class="fa-solid fa-trash-can"></i> حذف' +
+              '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function openAdminEditVideoModal(videoId) {
+      var vidIndex = state.videos.findIndex(function (v) { return v.id === videoId; });
+      if (vidIndex === -1) return;
+      var v = state.videos[vidIndex];
+
+      var catChips = state.categories.map(function (c) {
+        return '<button type="button" class="btn btn-sm btn-outline-warning rounded-pill m-1 edit-cat-chip" data-chip="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+      }).join('');
+
+      Swal.fire({
+        title: '<span style="font-size:1.08rem;"><i class="fa-solid fa-pen-to-square text-info ms-1"></i> تعديل بيانات الفيديو</span>',
+        html:
+          '<div class="text-end">' +
+            '<label class="small fw-bold mb-1 d-block">رابط أو معرّف YouTube *</label>' +
+            '<input id="editVidUrl" type="text" dir="ltr" class="dark-input mb-2" value="' + escapeHtml(v.id) + '" />' +
+            '<label class="small fw-bold mb-1 d-block">عنوان الفيديو *</label>' +
+            '<input id="editVidTitle" type="text" class="dark-input mb-2" value="' + escapeHtml(v.title) + '" />' +
+            '<label class="small fw-bold mb-1 d-block">التصنيف *</label>' +
+            '<input id="editVidCat" type="text" class="dark-input mb-1" value="' + escapeHtml(v.category) + '" />' +
+            '<div class="mb-2">' + catChips + '</div>' +
+            '<div class="row g-2 mb-2">' +
+              '<div class="col-6">' +
+                '<label class="small fw-bold mb-1 d-block">المدة</label>' +
+                '<input id="editVidDuration" type="text" dir="ltr" class="dark-input" value="' + escapeHtml(v.duration || '') + '" />' +
+              '</div>' +
+              '<div class="col-6">' +
+                '<label class="small fw-bold mb-1 d-block">المشاهدات</label>' +
+                '<input id="editVidViews" type="text" dir="ltr" class="dark-input" value="' + escapeHtml(v.views || '') + '" />' +
+              '</div>' +
+            '</div>' +
+          '</div>',
+        showCancelButton: true,
+        confirmButtonText: 'حفظ التعديلات',
+        cancelButtonText: 'إلغاء',
+        confirmButtonColor: '#10b981',
+        cancelButtonColor: '#334155',
+        didOpen: function () {
+          var popup = Swal.getPopup();
+          popup.addEventListener('click', function (e) {
+            var chip = e.target.closest('.edit-cat-chip');
+            if (chip) {
+              document.getElementById('editVidCat').value = chip.getAttribute('data-chip');
+            }
+          });
+        },
+        preConfirm: function () {
+          var newId = extractYouTubeId(document.getElementById('editVidUrl').value);
+          var newTitle = document.getElementById('editVidTitle').value.trim();
+          var newCat = document.getElementById('editVidCat').value.trim() || 'حكم وعبر';
+          var newDuration = document.getElementById('editVidDuration').value.trim();
+          var newViews = document.getElementById('editVidViews').value.trim();
+
+          if (!newId) {
+            Swal.showValidationMessage('رابط أو معرّف YouTube غير صالح');
+            return false;
+          }
+          if (!newTitle) {
+            Swal.showValidationMessage('عنوان الفيديو مطلوب');
+            return false;
+          }
+          return {
+            id: newId,
+            title: newTitle,
+            category: newCat,
+            duration: newDuration,
+            views: newViews
+          };
+        }
+      }).then(function (res) {
+        if (res.isConfirmed && res.value) {
+          if (state.categories.indexOf(res.value.category) === -1) {
+            state.categories.push(res.value.category);
+          }
+          state.videos[vidIndex] = Object.assign({}, v, res.value);
+          saveVideos();
+          updateAdminStats();
+          renderAdminVideosList();
+          renderVideos();
+          Swal.fire({
+            icon: 'success',
+            title: 'تم تحديث الفيديو في Google Sheets',
+            timer: 1200,
+            showConfirmButton: false
+          });
+        }
+      });
+    }
+
+    function renderAdminNewCategoryChips() {
+      var wrap = document.getElementById('adminNewCategoryChips');
+      if (!wrap) return;
+      wrap.innerHTML = state.categories.map(function (c) {
+        return '<button type="button" class="admin-cat-chip" data-new-cat-chip="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>';
+      }).join('');
+    }
+
+    function renderAdminCategoriesList() {
+      var container = document.getElementById('adminCategoriesManageList');
+      if (!container) return;
+
+      container.innerHTML = state.categories.map(function (cat) {
+        var count = state.videos.filter(function (v) { return v.category === cat; }).length;
+        return (
+          '<div class="d-flex align-items-center justify-content-between p-2 mb-2 rounded-3" style="background: var(--bg-card); border: 1px solid var(--border-subtle);">' +
+            '<div>' +
+              '<span class="fw-bold text-light small">' + escapeHtml(cat) + '</span>' +
+              '<span class="badge bg-dark text-warning me-2">' + count + ' فيديو</span>' +
+            '</div>' +
+            '<div class="d-flex gap-1">' +
+              '<button type="button" class="admin-ctrl-btn text-info" data-cat-action="rename" data-cat="' + escapeHtml(cat) + '">' +
+                '<i class="fa-solid fa-pen"></i> تعديل' +
+              '</button>' +
+              '<button type="button" class="admin-ctrl-btn text-danger" data-cat-action="delete" data-cat="' + escapeHtml(cat) + '">' +
+                '<i class="fa-solid fa-trash"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function populateAdminSettingsForm() {
+      document.getElementById('settingAppTitle').value = state.settings.appTitle;
+      document.getElementById('settingAppSubtitle').value = state.settings.appSubtitle;
+      document.getElementById('settingEnablePublicAdd').checked = !!state.settings.enablePublicAdd;
+
+      var g3 = document.getElementById('settingGrid3Btn');
+      var g1 = document.getElementById('settingGrid1Btn');
+      g3.classList.toggle('selected', state.settings.defaultGridCols === 3);
+      g1.classList.toggle('selected', state.settings.defaultGridCols === 1);
+    }
+
+    function exportJsonFile() {
+      var payload = {
+        app: state.settings.appTitle,
+        exportedAt: new Date().toISOString(),
+        settings: state.settings,
+        categories: state.categories,
+        videos: state.videos,
+        favorites: state.favorites
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'saleh_abkar_admin_backup_' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function setActiveNavTab(tab) {
+      document.getElementById('tabAll').classList.toggle('active', tab === 'all');
+      document.getElementById('tabFavorites').classList.toggle('active', tab === 'favorites');
+    }
+
+    function syncLayoutOffsets() {
+      var header = document.getElementById('appHeader');
+      var bottom = document.getElementById('bottomStack');
+      if (header) document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+      if (bottom) document.documentElement.style.setProperty('--footer-total-height', bottom.offsetHeight + 'px');
+    }
+
+    /* =====================================================================
+       BOOT APPLICATION
+       ===================================================================== */
+    function initApp() {
+      loadLocalCache();
+      applySettingsToUI();
+      renderVideos();
+      syncLayoutOffsets();
+
+      fetchFromGoogleSheets(false);
+
+      document.getElementById('btnRefreshCloud').addEventListener('click', function () {
+        fetchFromGoogleSheets(true);
+      });
+
+      document.getElementById('unmutePromptBtn').addEventListener('click', function () {
+        if (ytPlayer && typeof ytPlayer.unMute === 'function') {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(100);
+        }
+        this.style.display = 'none';
+      });
+
+      var searchInput = document.getElementById('searchInput');
+      var clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      searchInput.addEventListener('input', function (e) {
+        state.searchQuery = e.target.value;
+        clearSearchBtn.style.display = state.searchQuery ? 'block' : 'none';
+        renderVideos();
+      });
+
+      clearSearchBtn.addEventListener('click', function () {
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+        renderVideos();
+      });
+
+      document.getElementById('resetFilterChip').addEventListener('click', function () {
+        state.selectedCategory = 'الكل';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+        document.getElementById('selectedCategoryLabel').textContent = 'الكل';
+        document.getElementById('openCategorySheetBtn').classList.remove('active-filter');
+        renderVideos();
+      });
+
+      document.getElementById('emptyResetBtn').addEventListener('click', function () {
+        state.activeTab = 'all';
+        state.selectedCategory = 'الكل';
+        state.searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+        document.getElementById('selectedCategoryLabel').textContent = 'الكل';
+        document.getElementById('openCategorySheetBtn').classList.remove('active-filter');
+        setActiveNavTab('all');
+        renderVideos();
+      });
+
+      document.getElementById('btnGridToggle').addEventListener('click', function () {
+        state.gridCols = state.gridCols === 3 ? 1 : 3;
+        safeSetStorage(STORAGE_KEYS.GRID_COLS, String(state.gridCols));
+        updateGridToggleUI();
+        renderVideos();
+      });
+
+      document.getElementById('btnShuffle').addEventListener('click', function () {
+        var pool = getFilteredVideos();
+        if (pool.length === 0) pool = state.videos;
+        if (pool.length === 0) return;
+        var randomVid = pool[Math.floor(Math.random() * pool.length)];
+        openVideoPlayer(randomVid.id);
+      });
+
+      document.getElementById('openCategorySheetBtn').addEventListener('click', openCategoryDrawer);
+      document.getElementById('closeCategoryDrawerBtn').addEventListener('click', closeCategoryDrawer);
+      document.getElementById('categoryBackdrop').addEventListener('click', function (e) {
+        if (e.target.id === 'categoryBackdrop') closeCategoryDrawer();
+      });
+
+      document.getElementById('categorySearchInput').addEventListener('input', function (e) {
+        renderCategoryOptions(e.target.value);
+      });
+
+      document.getElementById('categoryOptionsList').addEventListener('click', function (e) {
+        var opt = e.target.closest('.combobox-option');
+        if (opt) selectCategoryFilter(opt.getAttribute('data-cat-value'));
+      });
+
+      document.getElementById('applyCustomCategoryFilterBtn').addEventListener('click', function () {
+        var val = document.getElementById('categorySearchInput').value.trim();
+        if (val) selectCategoryFilter(val);
+      });
+
+      document.getElementById('videoContainer').addEventListener('click', function (e) {
+        var favBtn = e.target.closest('[data-fav-id]');
+        if (favBtn) {
+          e.stopPropagation();
+          toggleFavorite(favBtn.getAttribute('data-fav-id'));
+          return;
+        }
+        var card = e.target.closest('[data-video-id]');
+        if (card) {
+          openVideoPlayer(card.getAttribute('data-video-id'));
+        }
+      });
+
+      document.getElementById('closeCinemaBtn').addEventListener('click', closeVideoPlayer);
+      document.getElementById('playerNativeFullscreenBtn').addEventListener('click', toggleNativeFullscreen);
+
+      document.getElementById('playerFavBtn').addEventListener('click', function () {
+        if (state.currentPlayingId) toggleFavorite(state.currentPlayingId);
+      });
+
+      document.getElementById('playerTopFavBtn').addEventListener('click', function () {
+        if (state.currentPlayingId) toggleFavorite(state.currentPlayingId);
+      });
+
+      document.getElementById('prevVideoBtn').addEventListener('click', function () {
+        navigatePlayer(-1);
+      });
+
+      document.getElementById('nextVideoBtn').addEventListener('click', function () {
+        navigatePlayer(1);
+      });
+
+      document.getElementById('tabAll').addEventListener('click', function () {
+        state.activeTab = 'all';
+        setActiveNavTab('all');
+        renderVideos();
+      });
+
+      document.getElementById('tabFavorites').addEventListener('click', function () {
+        state.activeTab = 'favorites';
+        setActiveNavTab('favorites');
+        renderVideos();
+      });
+
+      document.getElementById('tabAdd').addEventListener('click', openPublicAddVideoDialog);
+      document.getElementById('tabAdmin').addEventListener('click', handleAdminTabClick);
+
+      /* ===================================================================
+         ADMIN PANEL EVENT LISTENERS
+         =================================================================== */
+      document.getElementById('closeAdminPanelBtn').addEventListener('click', closeAdminPanel);
+      document.getElementById('adminLockLogoutBtn').addEventListener('click', lockAndLogoutAdmin);
+
+      document.querySelectorAll('[data-admin-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchAdminSubtab(btn.getAttribute('data-admin-tab'));
+        });
+      });
+
+      document.getElementById('adminQuickAddSwitchBtn').addEventListener('click', function () {
+        switchAdminSubtab('add');
+      });
+
+      document.getElementById('adminVideoSearchInput').addEventListener('input', function (e) {
+        state.adminSearchQuery = e.target.value;
+        renderAdminVideosList();
+      });
+
+      document.getElementById('adminVideosListContainer').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-admin-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-admin-action');
+        var id = btn.getAttribute('data-id');
+        var idx = state.videos.findIndex(function (v) { return v.id === id; });
+        if (idx === -1) return;
+
+        if (action === 'play') {
+          openVideoPlayer(id);
+        } else if (action === 'edit') {
+          openAdminEditVideoModal(id);
+        } else if (action === 'pin') {
+          state.videos[idx].pinned = !state.videos[idx].pinned;
+          saveVideos();
+          renderAdminVideosList();
+          renderVideos();
+        } else if (action === 'up' && idx > 0) {
+          var tempUp = state.videos[idx - 1];
+          state.videos[idx - 1] = state.videos[idx];
+          state.videos[idx] = tempUp;
+          saveVideos();
+          renderAdminVideosList();
+          renderVideos();
+        } else if (action === 'down' && idx < state.videos.length - 1) {
+          var tempDown = state.videos[idx + 1];
+          state.videos[idx + 1] = state.videos[idx];
+          state.videos[idx] = tempDown;
+          saveVideos();
+          renderAdminVideosList();
+          renderVideos();
+        } else if (action === 'delete') {
+          var vidTitle = state.videos[idx].title;
+          Swal.fire({
+            icon: 'warning',
+            title: 'تأكيد حذف الفيديو',
+            text: 'هل أنت متأكد من حذف: "' + vidTitle + '"؟',
+            showCancelButton: true,
+            confirmButtonText: 'نعم، احذف',
+            cancelButtonText: 'إلغاء',
+            confirmButtonColor: '#ef4444',
+            cancelButtonColor: '#334155'
+          }).then(function (res) {
+            if (res.isConfirmed) {
+              state.videos.splice(idx, 1);
+              state.favorites = state.favorites.filter(function (fid) { return fid !== id; });
+              saveVideos();
+              saveFavorites();
+              updateAdminStats();
+              renderAdminVideosList();
+              renderVideos();
+              Swal.fire({ icon: 'success', title: 'تم الحذف من Google Sheets', timer: 1100, showConfirmButton: false });
+            }
+          });
+        }
+      });
+
+      document.getElementById('adminNewUrl').addEventListener('input', function (e) {
+        var extracted = extractYouTubeId(e.target.value);
+        var previewBox = document.getElementById('adminNewThumbPreviewBox');
+        var previewImg = document.getElementById('adminNewThumbImg');
+        if (extracted) {
+          previewImg.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(extracted) + '/hqdefault.jpg';
+          previewBox.classList.remove('d-none');
+        } else {
+          previewBox.classList.add('d-none');
+        }
+      });
+
+      document.getElementById('adminNewCategoryChips').addEventListener('click', function (e) {
+        var chip = e.target.closest('[data-new-cat-chip]');
+        if (chip) {
+          document.getElementById('adminNewCategory').value = chip.getAttribute('data-new-cat-chip');
+        }
+      });
+
+      document.getElementById('adminSubmitNewVideoBtn').addEventListener('click', function () {
+        var rawUrl = document.getElementById('adminNewUrl').value;
+        var title = document.getElementById('adminNewTitle').value.trim();
+        var category = document.getElementById('adminNewCategory').value.trim() || 'حكم وعبر';
+        var duration = document.getElementById('adminNewDuration').value.trim() || '02:00';
+        var views = document.getElementById('adminNewViews').value.trim() || 'جديد';
+        var pinned = document.getElementById('adminNewPinned').checked;
+
+        var vidId = extractYouTubeId(rawUrl);
+        if (!vidId) {
+          Swal.fire({ icon: 'error', title: 'رابط YouTube غير صحيح' });
+          return;
+        }
+        if (!title) {
+          Swal.fire({ icon: 'error', title: 'يرجى إدخال عنوان الفيديو' });
+          return;
+        }
+        if (state.videos.some(function (v) { return v.id === vidId; })) {
+          Swal.fire({ icon: 'warning', title: 'هذا الفيديو موجود مسبقاً' });
+          return;
+        }
+
+        if (state.categories.indexOf(category) === -1) {
+          state.categories.push(category);
+          saveCategories();
+        }
+
+        state.videos.unshift({
+          id: vidId,
+          title: title,
+          category: category,
+          duration: duration,
+          views: views,
+          pinned: pinned
+        });
+        saveVideos();
+
+        document.getElementById('adminNewUrl').value = '';
+        document.getElementById('adminNewTitle').value = '';
+        document.getElementById('adminNewPinned').checked = false;
+        document.getElementById('adminNewThumbPreviewBox').classList.add('d-none');
+
+        updateAdminStats();
+        renderVideos();
+        switchAdminSubtab('videos');
+
+        Swal.fire({
+          icon: 'success',
+          title: 'تم نشر الفيديو وحفظه في Google Sheets',
+          timer: 1300,
+          showConfirmButton: false
+        });
+      });
+
+      document.getElementById('adminAddCatBtn').addEventListener('click', function () {
+        var inp = document.getElementById('adminAddCatInput');
+        var newCat = inp.value.trim();
+        if (!newCat || newCat === 'الكل') return;
+        if (state.categories.indexOf(newCat) !== -1) {
+          Swal.fire({ icon: 'info', title: 'التصنيف موجود مسبقاً', timer: 1200, showConfirmButton: false });
+          return;
+        }
+        state.categories.push(newCat);
+        saveCategories();
+        inp.value = '';
+        updateAdminStats();
+        renderAdminCategoriesList();
+        renderAdminNewCategoryChips();
+      });
+
+      document.getElementById('adminCategoriesManageList').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cat-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-cat-action');
+        var catName = btn.getAttribute('data-cat');
+
+        if (action === 'rename') {
+          Swal.fire({
+            title: 'تعديل اسم التصنيف',
+            input: 'text',
+            inputValue: catName,
+            showCancelButton: true,
+            confirmButtonText: 'حفظ',
+            cancelButtonText: 'إلغاء',
+            confirmButtonColor: '#10b981'
+          }).then(function (res) {
+            if (res.isConfirmed && res.value) {
+              var renamed = res.value.trim();
+              if (!renamed || renamed === 'الكل') return;
+              var cIdx = state.categories.indexOf(catName);
+              if (cIdx !== -1) state.categories[cIdx] = renamed;
+              state.videos.forEach(function (v) {
+                if (v.category === catName) v.category = renamed;
+              });
+              if (state.selectedCategory === catName) {
+                state.selectedCategory = renamed;
+                document.getElementById('selectedCategoryLabel').textContent = renamed;
+              }
+              saveCategories();
+              saveVideos();
+              renderAdminCategoriesList();
+              renderAdminVideosList();
+              renderVideos();
+            }
+          });
+        } else if (action === 'delete') {
+          if (state.categories.length <= 1) {
+            Swal.fire({ icon: 'warning', title: 'يجب الإبقاء على تصنيف واحد على الأقل' });
+            return;
+          }
+          var fallbackCat = state.categories.find(function (c) { return c !== catName; }) || 'حكم وعبر';
+          Swal.fire({
+            icon: 'warning',
+            title: 'حذف التصنيف "' + catName + '"؟',
+            text: 'سيتم نقل فيديوهات هذا التصنيف تلقائياً إلى: ' + fallbackCat,
+            showCancelButton: true,
+            confirmButtonText: 'نعم، احذف',
+            cancelButtonText: 'إلغاء',
+            confirmButtonColor: '#ef4444'
+          }).then(function (res) {
+            if (res.isConfirmed) {
+              state.categories = state.categories.filter(function (c) { return c !== catName; });
+              state.videos.forEach(function (v) {
+                if (v.category === catName) v.category = fallbackCat;
+              });
+              if (state.selectedCategory === catName) {
+                state.selectedCategory = 'الكل';
+                document.getElementById('selectedCategoryLabel').textContent = 'الكل';
+              }
+              saveCategories();
+              saveVideos();
+              updateAdminStats();
+              renderAdminCategoriesList();
+              renderVideos();
+            }
+          });
+        }
+      });
+
+      document.getElementById('settingGrid3Btn').addEventListener('click', function () {
+        state.settings.defaultGridCols = 3;
+        populateAdminSettingsForm();
+      });
+
+      document.getElementById('settingGrid1Btn').addEventListener('click', function () {
+        state.settings.defaultGridCols = 1;
+        populateAdminSettingsForm();
+      });
+
+      document.getElementById('saveAppSettingsBtn').addEventListener('click', function () {
+        var titleVal = document.getElementById('settingAppTitle').value.trim();
+        var subVal = document.getElementById('settingAppSubtitle').value.trim();
+        if (titleVal) state.settings.appTitle = titleVal;
+        if (subVal) state.settings.appSubtitle = subVal;
+        state.settings.enablePublicAdd = document.getElementById('settingEnablePublicAdd').checked;
+        state.gridCols = state.settings.defaultGridCols;
+
+        saveSettings();
+        safeSetStorage(STORAGE_KEYS.GRID_COLS, String(state.gridCols));
+        applySettingsToUI();
+        renderVideos();
+        syncLayoutOffsets();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'تم حفظ إعدادات التطبيق ومزامنتها',
+          timer: 1300,
+          showConfirmButton: false
+        });
+      });
+
+      document.getElementById('adminShuffleOrderBtn').addEventListener('click', function () {
+        for (var i = state.videos.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = state.videos[i];
+          state.videos[i] = state.videos[j];
+          state.videos[j] = tmp;
+        }
+        saveVideos();
+        renderAdminVideosList();
+        renderVideos();
+        Swal.fire({ icon: 'success', title: 'تم خلط ترتيب الفيديوهات', timer: 1100, showConfirmButton: false });
+      });
+
+      document.getElementById('adminExportJsonBtn').addEventListener('click', exportJsonFile);
+
+      document.getElementById('adminImportJsonBtn').addEventListener('click', function () {
+        document.getElementById('importJsonInput').click();
+      });
+
+      document.getElementById('adminResetDefaultBtn').addEventListener('click', function () {
+        Swal.fire({
+          icon: 'question',
+          title: 'استعادة القائمة الافتراضية؟',
+          text: 'سيتم استرجاع جميع الـ 22 فيديو الأصلية والتصنيفات الافتراضية.',
+          showCancelButton: true,
+          confirmButtonText: 'نعم، استعادة',
+          cancelButtonText: 'إلغاء',
+          confirmButtonColor: '#10b981'
+        }).then(function (res) {
+          if (res.isConfirmed) {
+            state.videos = DEFAULT_VIDEOS.slice();
+            state.categories = DEFAULT_CATEGORIES.slice();
+            state.selectedCategory = 'الكل';
+            saveVideos();
+            saveCategories();
+            updateAdminStats();
+            renderAdminVideosList();
+            renderAdminCategoriesList();
+            renderVideos();
+            Swal.fire({ icon: 'success', title: 'تمت الاستعادة بنجاح', timer: 1200, showConfirmButton: false });
+          }
+        });
+      });
+
+      document.getElementById('adminClearAllBtn').addEventListener('click', function () {
+        Swal.fire({
+          icon: 'warning',
+          title: 'تصفير جميع الفيديوهات؟',
+          text: 'سيتم حذف جميع الفيديوهات من التطبيق وقاعدة البيانات نهائياً!',
+          showCancelButton: true,
+          confirmButtonText: 'نعم، احذف الكل',
+          cancelButtonText: 'إلغاء',
+          confirmButtonColor: '#ef4444'
+        }).then(function (res) {
+          if (res.isConfirmed) {
+            state.videos = [];
+            state.favorites = [];
+            saveVideos();
+            saveFavorites();
+            updateAdminStats();
+            renderAdminVideosList();
+            renderVideos();
+            Swal.fire({ icon: 'success', title: 'تم تصفير القائمة', timer: 1200, showConfirmButton: false });
+          }
+        });
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            var parsed = JSON.parse(evt.target.result);
+            if (parsed && Array.isArray(parsed.videos)) {
+              state.videos = parsed.videos;
+              if (Array.isArray(parsed.categories) && parsed.categories.length > 0) {
+                state.categories = parsed.categories;
+              }
+              if (Array.isArray(parsed.favorites)) {
+                state.favorites = parsed.favorites;
+              }
+              if (parsed.settings && typeof parsed.settings === 'object') {
+                state.settings = Object.assign({}, DEFAULT_SETTINGS, parsed.settings);
+              }
+              saveVideos();
+              saveCategories();
+              saveFavorites();
+              saveSettings();
+              applySettingsToUI();
+              updateAdminStats();
+              renderAdminVideosList();
+              renderAdminCategoriesList();
+              renderVideos();
+              Swal.fire({ icon: 'success', title: 'تم الاستيراد والمزامنة بنجاح', timer: 1400, showConfirmButton: false });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'ملف JSON غير صالح' });
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      window.addEventListener('resize', syncLayoutOffsets);
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
