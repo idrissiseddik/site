@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dames Online - Mobile First</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- React & Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #121826;
+      --card-bg: #1e293b;
+      --board-light: #f0d9b5;
+      --board-dark: #b58863;
+      --accent: #3b82f6;
+    }
+    body {
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding-top: 64px;
+      padding-bottom: 70px;
+      overscroll-behavior-y: contain;
+    }
+    .app-header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 58px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      z-index: 1030;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+    }
+    .app-card {
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+    }
+    /* Damier Mobile First */
+    .board-container {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 4px solid #475569;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .cell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+    .cell.light { background-color: var(--board-light); }
+    .cell.dark { background-color: var(--board-dark); }
+    .cell.selected { background-color: #eab308 !important; }
+    .cell.valid-move::after {
+      content: '';
+      width: 32%;
+      height: 32%;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.75);
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .piece {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+      cursor: pointer;
+    }
+    .piece.white {
+      background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.35);
+      color: #b45309;
+    }
+    .piece.black {
+      background: radial-gradient(circle at 30% 30%, #475569, #0f172a);
+      border: 2px solid #020617;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+      color: #facc15;
+    }
+    .piece.king i {
+      font-size: 0.9rem;
+    }
+    /* Chat */
+    .chat-box {
+      height: 190px;
+      overflow-y: auto;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .msg-bubble {
+      max-width: 80%;
+      padding: 6px 11px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      word-wrap: break-word;
+    }
+    .msg-me {
+      align-self: flex-end;
+      background: var(--accent);
+      color: white;
+      border-bottom-right-radius: 2px;
+    }
+    .msg-other {
+      align-self: flex-start;
+      background: #334155;
+      color: #f8fafc;
+      border-bottom-left-radius: 2px;
+    }
+    .msg-time {
+      font-size: 0.65rem;
+      opacity: 0.7;
+      display: block;
+      text-align: right;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    // ⚠️ REMPLACEZ CETTE URL PAR VOTRE URL GOOGLE APPS SCRIPT DÉPLOYÉE
+    const API_URL = "https://script.google.com/macros/s/AKfycbxF8fif0QbifY4bv6E4QICFSX8Wz8oFcL-krGZ8ZfLxnEZS9Nh17qZzQ17PeaER4UcK/exec";
+
+    const { useState, useEffect, useRef } = React;
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function App() {
+      const [user, setUser] = useState(() => {
+        const saved = localStorage.getItem("dames_user");
+        return saved ? JSON.parse(saved) : null;
+      });
+      const [authMode, setAuthMode] = useState("login");
+      const [username, setUsername] = useState("");
+      const [password, setPassword] = useState("");
+      const [loading, setLoading] = useState(false);
+
+      const [onlineUsers, setOnlineUsers] = useState([]);
+      const [gameId, setGameId] = useState(() => localStorage.getItem("dames_game_id") || null);
+      const [game, setGame] = useState(null);
+      const [messages, setMessages] = useState([]);
+      const [chatText, setChatText] = useState("");
+
+      const [selected, setSelected] = useState(null);
+      const [validMoves, setValidMoves] = useState([]);
+
+      const chatEndRef = useRef(null);
+      const shownInvitesRef = useRef(new Set());
+
+      // Auto-scroll chat
+      useEffect(() => {
+        chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      }, [messages]);
+
+      // Polling Lobby (Heartbeat & Invitations)
+      useEffect(() => {
+        if (!user || gameId) return;
+        const poll = async () => {
+          try {
+            const res = await apiCall({ action: "heartbeat", username: user.username });
+            if (res.success) {
+              setOnlineUsers(res.online_users || []);
+              if (res.active_game_id) {
+                setGameId(res.active_game_id);
+                localStorage.setItem("dames_game_id", res.active_game_id);
+                return;
+              }
+              (res.pending_invites || []).forEach(inv => {
+                if (!shownInvitesRef.current.has(inv.id)) {
+                  shownInvitesRef.current.add(inv.id);
+                  Swal.fire({
+                    title: "Nouvelle invitation !",
+                    text: `${inv.from_user} vous invite à une partie de Dames.`,
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonText: "Accepter",
+                    cancelButtonText: "Refuser",
+                    confirmButtonColor: "#22c55e"
+                  }).then(async (choice) => {
+                    const status = choice.isConfirmed ? "accepted" : "rejected";
+                    const resp = await apiCall({ action: "respond_invite", invite_id: inv.id, status });
+                    if (resp.success && resp.game_id) {
+                      setGameId(resp.game_id);
+                      localStorage.setItem("dames_game_id", resp.game_id);
+                    }
+                  });
+                }
+              });
+            }
+          } catch (e) {}
+        };
+        poll();
+        const interval = setInterval(poll, 4500);
+        return () => clearInterval(interval);
+      }, [user, gameId]);
+
+      // Polling Partie en cours + Chat
+      useEffect(() => {
+        if (!user || !gameId) return;
+        const pollGame = async () => {
+          try {
+            const res = await apiCall({ action: "get_game", game_id: gameId });
+            if (res.success) {
+              setGame(res.game);
+              setMessages(res.messages || []);
+              if (res.game.status === "finished") {
+                Swal.fire({
+                  title: "Partie terminée !",
+                  text: res.game.winner === user.username ? "Félicitations, vous avez gagné !" : `Vainqueur : ${res.game.winner}`,
+                  icon: res.game.winner === user.username ? "success" : "info"
+                }).then(() => {
+                  setGameId(null);
+                  setGame(null);
+                  localStorage.removeItem("dames_game_id");
+                });
+              }
+            }
+          } catch (e) {}
+        };
+        pollGame();
+        const interval = setInterval(pollGame, 2500);
+        return () => clearInterval(interval);
+      }, [user, gameId]);
+
+      const handleAuth = async (e) => {
+        e.preventDefault();
+        if (API_URL === "YOUR_APPS_SCRIPT_URL_HERE") {
+          return Swal.fire("Configuration requise", "Veuillez d'abord renseigner votre API_URL Google Apps Script dans index.html.", "warning");
+        }
+        setLoading(true);
+        try {
+          const res = await apiCall({ action: authMode, username, password });
+          if (res.success) {
+            setUser(res.user);
+            localStorage.setItem("dames_user", JSON.stringify(res.user));
+          } else {
+            Swal.fire("Erreur", res.message, "error");
+          }
+        } catch (err) {
+          Swal.fire("Erreur réseau", "Impossible de contacter le serveur.", "error");
+        }
+        setLoading(false);
+      };
+
+      const logout = () => {
+        localStorage.removeItem("dames_user");
+        localStorage.removeItem("dames_game_id");
+        setUser(null);
+        setGameId(null);
+        setGame(null);
+      };
+
+      const invitePlayer = async (target) => {
+        await apiCall({ action: "send_invite", from_user: user.username, to_user: target });
+        Swal.fire({ toast: true, position: "top", icon: "success", title: `Invitation envoyée à ${target}`, showConfirmButton: false, timer: 2500 });
+      };
+
+      // Logique Dames 8x8
+      const myColor = game ? (game.player_white === user.username ? "w" : "b") : null;
+      const isMyTurn = game && game.current_turn === myColor && game.status === "playing";
+
+      const getValidMoves = (board, r, c) => {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const isWhite = piece === "w" || piece === "W";
+        const isKing = piece === "W" || piece === "B";
+        const dirs = isKing ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (isWhite ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+        const moves = [];
+
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+            if (board[nr][nc] === 0) {
+              moves.push({ r: nr, c: nc, capture: null });
+            } else {
+              const target = board[nr][nc];
+              const targetIsWhite = target === "w" || target === "W";
+              if (targetIsWhite !== isWhite) {
+                const jr = r + dr * 2, jc = c + dc * 2;
+                if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && board[jr][jc] === 0) {
+                  moves.push({ r: jr, c: jc, capture: { r: nr, c: nc } });
+                }
+              }
+            }
+          }
+        }
+        return moves;
+      };
+
+      const handleCellClick = async (r, c) => {
+        if (!isMyTurn) return;
+        const move = validMoves.find(m => m.r === r && m.c === c);
+        if (move && selected) {
+          const newBoard = game.board.map(row => [...row]);
+          let piece = newBoard[selected.r][selected.c];
+          newBoard[selected.r][selected.c] = 0;
+          if (move.capture) newBoard[move.capture.r][move.capture.c] = 0;
+
+          // Promotion en Dame
+          if (piece === "w" && r === 0) piece = "W";
+          if (piece === "b" && r === 7) piece = "B";
+          newBoard[r][c] = piece;
+
+          // Vérifier victoire
+          let whiteCount = 0, blackCount = 0;
+          newBoard.flat().forEach(cell => {
+            if (cell === "w" || cell === "W") whiteCount++;
+            if (cell === "b" || cell === "B") blackCount++;
+          });
+          let winner = "";
+          if (blackCount === 0) winner = game.player_white;
+          else if (whiteCount === 0) winner = game.player_black;
+
+          const nextTurn = myColor === "w" ? "b" : "w";
+          setGame({ ...game, board: newBoard, current_turn: nextTurn });
+          setSelected(null);
+          setValidMoves([]);
+
+          await apiCall({
+            action: "make_move",
+            game_id: game.game_id,
+            board_state: newBoard,
+            next_turn: nextTurn,
+            winner
+          });
+          return;
+        }
+
+        const cell = game.board[r][c];
+        if (cell && ((myColor === "w" && (cell === "w" || cell === "W")) || (myColor === "b" && (cell === "b" || cell === "B")))) {
+          setSelected({ r, c });
+          setValidMoves(getValidMoves(game.board, r, c));
+        } else {
+          setSelected(null);
+          setValidMoves([]);
+        }
+      };
+
+      const handleSendChat = async (e) => {
+        e.preventDefault();
+        if (!chatText.trim()) return;
+        const text = chatText;
+        setChatText("");
+        setMessages([...messages, { id: Date.now(), sender: user.username, text, timestamp: "..." }]);
+        await apiCall({ action: "send_message", game_id: gameId, sender: user.username, text });
+      };
+
+      const handleQuitGame = () => {
+        Swal.fire({
+          title: "Quitter la partie ?",
+          text: "Vous serez déclaré perdant.",
+          icon: "warning",
+          showCancelButton: true,
+          confirmButtonText: "Oui, quitter"
+        }).then(async (res) => {
+          if (res.isConfirmed) {
+            const opponent = game.player_white === user.username ? game.player_black : game.player_white;
+            await apiCall({ action: "leave_game", game_id: gameId, winner: opponent });
+            setGameId(null);
+            setGame(null);
+            localStorage.removeItem("dames_game_id");
+          }
+        });
+      };
+
+      return (
+        <div>
+          <header className="app-header">
+            <div className="d-flex align-items-center gap-2">
+              <i className="fa-solid fa-chess-board text-warning fs-4"></i>
+              <span className="fw-bold fs-5">Dames Online</span>
+            </div>
+            {user && (
+              <div className="d-flex align-items-center gap-2">
+                <span className="badge bg-primary"><i className="fa-solid fa-user me-1"></i>{user.username}</span>
+                <button onClick={logout} className="btn btn-sm btn-outline-danger"><i className="fa-solid fa-right-from-bracket"></i></button>
+              </div>
+            )}
+          </header>
+
+          <main className="container py-2" style={{ maxWidth: "480px" }}>
+            {!user ? (
+              /* AUTHENTIFICATION */
+              <div className="app-card p-4 mt-4 shadow">
+                <h4 className="text-center mb-3 fw-bold">
+                  {authMode === "login" ? "Connexion" : "Inscription"}
+                </h4>
+                <form onSubmit={handleAuth}>
+                  <div className="mb-3">
+                    <label className="form-label">Nom d'utilisateur</label>
+                    <input type="text" className="form-control bg-dark text-white border-secondary" value={username} onChange={e => setUsername(e.target.value)} required />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label">Mot de passe</label>
+                    <input type="password" className="form-control bg-dark text-white border-secondary" value={password} onChange={e => setPassword(e.target.value)} required />
+                  </div>
+                  <button type="submit" className="btn btn-primary w-100 fw-bold" disabled={loading}>
+                    {loading ? "Chargement..." : (authMode === "login" ? "Se connecter" : "Créer un compte")}
+                  </button>
+                </form>
+                <div className="text-center mt-3">
+                  <button className="btn btn-link text-info text-decoration-none" onClick={() => setAuthMode(authMode === "login" ? "register" : "login")}>
+                    {authMode === "login" ? "Pas de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
+                  </button>
+                </div>
+              </div>
+            ) : !gameId ? (
+              /* LOBBY - JOUEURS EN LIGNE */
+              <div className="app-card p-3 mt-2">
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                  <h5 className="mb-0"><i className="fa-solid fa-circle text-success me-2 small"></i>Joueurs en ligne</h5>
+                  <span className="badge bg-secondary">{onlineUsers.length}</span>
+                </div>
+                {onlineUsers.length === 0 ? (
+                  <div className="text-center text-secondary py-4">
+                    <i className="fa-solid fa-users-slash fs-2 mb-2"></i>
+                    <p className="mb-0">Aucun autre joueur en ligne pour le moment.</p>
+                  </div>
+                ) : (
+                  <div className="d-flex flex-column gap-2">
+                    {onlineUsers.map(u => (
+                      <div key={u} className="d-flex justify-content-between align-items-center p-2 rounded bg-dark border border-secondary">
+                        <span><i className="fa-solid fa-circle text-success me-2" style={{fontSize: "0.5rem"}}></i>{u}</span>
+                        <button onClick={() => invitePlayer(u)} className="btn btn-sm btn-success">
+                          <i className="fa-solid fa-gamepad me-1"></i>Inviter
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* PARTIE + DISCUSSION */
+              <div className="d-flex flex-column gap-3">
+                {game && (
+                  <>
+                    <div className="d-flex justify-content-between align-items-center app-card p-2 px-3">
+                      <div className="small">
+                        <div><strong>Blancs:</strong> {game.player_white}</div>
+                        <div><strong>Noirs:</strong> {game.player_black}</div>
+                      </div>
+                      <div className="text-end">
+                        <span className={`badge ${isMyTurn ? "bg-success" : "bg-warning text-dark"} mb-1`}>
+                          {isMyTurn ? "Votre tour" : "Tour adverse"}
+                        </span>
+                        <div>
+                          <button onClick={handleQuitGame} className="btn btn-sm btn-outline-danger py-0 px-2">Quitter</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="board-container">
+                      {game.board.map((row, r) =>
+                        row.map((cell, c) => {
+                          const isDark = (r + c) % 2 === 1;
+                          const isSelected = selected && selected.r === r && selected.c === c;
+                          const isValid = validMoves.some(m => m.r === r && m.c === c);
+                          const isWhite = cell === "w" || cell === "W";
+                          const isKing = cell === "W" || cell === "B";
+                          return (
+                            <div
+                              key={`${r}-${c}`}
+                              className={`cell ${isDark ? "dark" : "light"} ${isSelected ? "selected" : ""} ${isValid ? "valid-move" : ""}`}
+                              onClick={() => handleCellClick(r, c)}
+                            >
+                              {cell !== 0 && (
+                                <div className={`piece ${isWhite ? "white" : "black"} ${isKing ? "king" : ""}`}>
+                                  {isKing && <i className="fa-solid fa-crown"></i>}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* DISCUSSION */}
+                    <div className="app-card p-2">
+                      <div className="small fw-bold mb-1 px-1"><i className="fa-solid fa-comments me-1 text-info"></i>Discussion</div>
+                      <div className="chat-box mb-2">
+                        {messages.map(m => (
+                          <div key={m.id} className={`msg-bubble ${m.sender === user.username ? "msg-me" : "msg-other"}`}>
+                            <div>{m.text}</div>
+                            <span className="msg-time">{m.sender !== user.username ? `${m.sender} · ` : ""}{m.timestamp}</span>
+                          </div>
+                        ))}
+                        <div ref={chatEndRef} />
+                      </div>
+                      <form onSubmit={handleSendChat} className="input-group input-group-sm">
+                        <input type="text" className="form-control bg-dark text-white border-secondary" placeholder="Écrire un message..." value={chatText} onChange={e => setChatText(e.target.value)} />
+                        <button type="submit" className="btn btn-primary"><i className="fa-solid fa-paper-plane"></i></button>
+                      </form>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
