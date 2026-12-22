@@ -384,17 +384,34 @@
 
     function normalizeGame(rawGame) {
       if (!rawGame) return null;
-      let turn = normalizeText(rawGame.current_turn);
-      if (turn === "white" || turn === "blanc" || turn === "blancs") turn = "w";
-      if (turn === "black" || turn === "noir" || turn === "noirs") turn = "b";
+      const whiteName = String(rawGame.player_white ?? "").trim();
+      const blackName = String(rawGame.player_black ?? "").trim();
+      const whiteNorm = normalizeText(whiteName);
+      const blackNorm = normalizeText(blackName);
+
+      const rawTurn = rawGame.current_turn ?? rawGame.turn ?? rawGame.next_turn ?? "";
+      let turn = normalizeText(rawTurn);
+
+      if (turn === "w" || turn === "white" || turn === "blanc" || turn === "blancs") {
+        turn = "w";
+      } else if (turn === "b" || turn === "black" || turn === "noir" || turn === "noirs") {
+        turn = "b";
+      } else if (whiteNorm && turn === whiteNorm) {
+        turn = "w";
+      } else if (blackNorm && turn === blackNorm) {
+        turn = "b";
+      } else {
+        turn = "w"; // Par défaut les Blancs commencent
+      }
+
       const status = normalizeText(rawGame.status || "playing");
       return {
         ...rawGame,
         board: normalizeBoard(rawGame.board ?? rawGame.board_state),
-        current_turn: turn || "w",
+        current_turn: turn,
         status: status === "active" ? "playing" : status,
-        player_white: String(rawGame.player_white ?? "").trim(),
-        player_black: String(rawGame.player_black ?? "").trim()
+        player_white: whiteName,
+        player_black: blackName
       };
     }
 
@@ -659,7 +676,7 @@
               toast: true,
               position: "top",
               icon: "info",
-              title: myColor ? "C'est le tour de votre adversaire" : "Partie en mode spectateur",
+              title: myColor ? `Tour de ${game.current_turn === "w" ? game.player_white : game.player_black}` : "Partie en mode spectateur",
               showConfirmButton: false,
               timer: 1400
             });
@@ -703,6 +720,7 @@
               game_id: game.game_id || gameId,
               board_state: newBoard,
               next_turn: nextTurn,
+              current_turn: nextTurn,
               winner
             });
             if (resp && resp.success === false) {
@@ -883,7 +901,7 @@
                     </div>
                     <div className="text-end">
                       <span className={`badge ${isMyTurn ? "bg-success" : "bg-warning text-dark"} mb-1`}>
-                        {isMyTurn ? "Votre tour" : "Tour adverse"}
+                        {isMyTurn ? "Votre tour" : `Tour : ${game.current_turn === "w" ? game.player_white : game.player_black}`}
                       </span>
                       <div>
                         <button onClick={handleQuitGame} className="btn btn-sm btn-outline-danger py-0 px-2">Quitter</button>
