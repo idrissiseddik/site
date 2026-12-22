@@ -152,6 +152,7 @@
     .cell.light { background-color: var(--board-light); }
     .cell.dark { background-color: var(--board-dark); }
     .cell.selected { background-color: #eab308 !important; }
+    .cell.selected .piece { transform: scale(1.08); box-shadow: 0 0 12px rgba(250, 204, 21, 0.9); }
     .cell.valid-move::after {
       content: '';
       width: 32%;
@@ -365,6 +366,22 @@
       );
     }
 
+    function detectWhiteDir(board) {
+      if (!Array.isArray(board) || board.length !== 8) return -1;
+      let wSum = 0, wCount = 0, bSum = 0, bCount = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const v = board[r]?.[c];
+          if (v === "w" || v === "W") { wSum += r; wCount++; }
+          if (v === "b" || v === "B") { bSum += r; bCount++; }
+        }
+      }
+      if (wCount > 0 && bCount > 0 && (wSum / wCount) < (bSum / bCount)) {
+        return 1; // Blancs en haut -> avancent vers le bas (+1)
+      }
+      return -1; // Blancs en bas -> avancent vers le haut (-1)
+    }
+
     function normalizeGame(rawGame) {
       if (!rawGame) return null;
       let turn = normalizeText(rawGame.current_turn);
@@ -373,8 +390,8 @@
       const status = normalizeText(rawGame.status || "playing");
       return {
         ...rawGame,
-        board: normalizeBoard(rawGame.board),
-        current_turn: turn,
+        board: normalizeBoard(rawGame.board ?? rawGame.board_state),
+        current_turn: turn || "w",
         status: status === "active" ? "playing" : status,
         player_white: String(rawGame.player_white ?? "").trim(),
         player_black: String(rawGame.player_black ?? "").trim()
@@ -409,6 +426,7 @@
       const isChatOpenRef = useRef(false);
       const finishingGameRef = useRef(false);
       const movingRef = useRef(false);
+      const whiteDirRef = useRef(null);
 
       useEffect(() => {
         isChatOpenRef.current = isChatOpen;
@@ -499,6 +517,7 @@
       useEffect(() => {
         if (!user || !gameId) return;
         finishingGameRef.current = false;
+        whiteDirRef.current = null;
 
         const pollGame = async () => {
           if (finishingGameRef.current) return;
@@ -506,6 +525,9 @@
             const res = await apiCall({ action: "get_game", game_id: gameId });
             if (res.success && res.game) {
               const normalized = normalizeGame(res.game);
+              if (whiteDirRef.current === null && normalized.board.length === 8) {
+                whiteDirRef.current = detectWhiteDir(normalized.board);
+              }
               if (!movingRef.current) {
                 setGame(normalized);
               }
@@ -601,7 +623,11 @@
         const p = String(piece).trim();
         const isWhite = p === "w" || p === "W";
         const isKing = p === "W" || p === "B";
-        const dirs = isKing ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (isWhite ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
+        const wDir = whiteDirRef.current ?? -1;
+        const bDir = -wDir;
+        const dirs = isKing
+          ? [[-1,-1],[-1,1],[1,-1],[1,1]]
+          : (isWhite ? [[wDir,-1],[wDir,1]] : [[bDir,-1],[bDir,1]]);
         const moves = [];
 
         for (const [dr, dc] of dirs) {
@@ -647,9 +673,11 @@
           newBoard[selected.r][selected.c] = 0;
           if (move.capture) newBoard[move.capture.r][move.capture.c] = 0;
 
-          // Promotion en Dame
-          if (piece === "w" && r === 0) piece = "W";
-          if (piece === "b" && r === 7) piece = "B";
+          // Promotion en Dame selon l'orientation du plateau
+          const wPromoRow = (whiteDirRef.current ?? -1) === -1 ? 0 : 7;
+          const bPromoRow = wPromoRow === 0 ? 7 : 0;
+          if (piece === "w" && r === wPromoRow) piece = "W";
+          if (piece === "b" && r === bPromoRow) piece = "B";
           newBoard[r][c] = piece;
 
           // Vérifier victoire
@@ -670,13 +698,23 @@
           setValidMoves([]);
 
           try {
-            await apiCall({
+            const resp = await apiCall({
               action: "make_move",
               game_id: game.game_id || gameId,
               board_state: newBoard,
               next_turn: nextTurn,
               winner
             });
+            if (resp && resp.success === false) {
+              Swal.fire({
+                toast: true,
+                position: "top",
+                icon: "error",
+                title: resp.message || "Coup refusé par le serveur",
+                showConfirmButton: false,
+                timer: 2200
+              });
+            }
           } catch (e) {
             Swal.fire({
               toast: true,
@@ -695,8 +733,19 @@
         const rawCell = game.board[r][c];
         const cell = isEmptyCell(rawCell) ? "" : String(rawCell).trim();
         if (cell && ((myColor === "w" && (cell === "w" || cell === "W")) || (myColor === "b" && (cell === "b" || cell === "B")))) {
+          const moves = getValidMoves(game.board, r, c);
           setSelected({ r, c });
-          setValidMoves(getValidMoves(game.board, r, c));
+          setValidMoves(moves);
+          if (moves.length === 0) {
+            Swal.fire({
+              toast: true,
+              position: "top",
+              icon: "warning",
+              title: "Aucun déplacement possible pour ce pion",
+              showConfirmButton: false,
+              timer: 1300
+            });
+          }
         } else {
           setSelected(null);
           setValidMoves([]);
@@ -829,8 +878,8 @@
                 <>
                   <div className="d-flex justify-content-between align-items-center app-card player-info-bar">
                     <div className="small lh-sm">
-                      <div><strong>Blancs:</strong> {game.player_white}</div>
-                      <div><strong>Noirs:</strong> {game.player_black}</div>
+                      <div><strong>Blancs:</strong> {game.player_white} {myColor === "w" && <span className="badge bg-light text-dark ms-1">Vous</span>}</div>
+                      <div><strong>Noirs:</strong> {game.player_black} {myColor === "b" && <span className="badge bg-secondary ms-1">Vous</span>}</div>
                     </div>
                     <div className="text-end">
                       <span className={`badge ${isMyTurn ? "bg-success" : "bg-warning text-dark"} mb-1`}>
