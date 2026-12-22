@@ -134,6 +134,9 @@
       border-radius: 8px;
       overflow: hidden;
       box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      position: relative;
+      z-index: 2;
+      touch-action: manipulation;
     }
     .cell {
       width: 100%;
@@ -143,6 +146,8 @@
       justify-content: center;
       position: relative;
       user-select: none;
+      touch-action: manipulation;
+      cursor: pointer;
     }
     .cell.light { background-color: var(--board-light); }
     .cell.dark { background-color: var(--board-dark); }
@@ -339,6 +344,43 @@
       return m.id ? String(m.id) : `${m.sender}-${m.timestamp}-${idx}-${m.text}`;
     }
 
+    function normalizeText(v) {
+      return String(v ?? "").trim().toLowerCase();
+    }
+
+    function isEmptyCell(v) {
+      return v === 0 || v === "0" || v === "" || v === null || v === undefined;
+    }
+
+    function normalizeBoard(rawBoard) {
+      let parsed = rawBoard;
+      if (typeof parsed === "string") {
+        try { parsed = JSON.parse(parsed); } catch (e) { return []; }
+      }
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(row =>
+        Array.isArray(row)
+          ? row.map(cell => (isEmptyCell(cell) ? 0 : String(cell).trim()))
+          : []
+      );
+    }
+
+    function normalizeGame(rawGame) {
+      if (!rawGame) return null;
+      let turn = normalizeText(rawGame.current_turn);
+      if (turn === "white" || turn === "blanc" || turn === "blancs") turn = "w";
+      if (turn === "black" || turn === "noir" || turn === "noirs") turn = "b";
+      const status = normalizeText(rawGame.status || "playing");
+      return {
+        ...rawGame,
+        board: normalizeBoard(rawGame.board),
+        current_turn: turn,
+        status: status === "active" ? "playing" : status,
+        player_white: String(rawGame.player_white ?? "").trim(),
+        player_black: String(rawGame.player_black ?? "").trim()
+      };
+    }
+
     function App() {
       const [user, setUser] = useState(() => {
         const saved = localStorage.getItem("dames_user");
@@ -366,6 +408,7 @@
       const seenMsgKeysRef = useRef(new Set());
       const isChatOpenRef = useRef(false);
       const finishingGameRef = useRef(false);
+      const movingRef = useRef(false);
 
       useEffect(() => {
         isChatOpenRef.current = isChatOpen;
@@ -461,8 +504,11 @@
           if (finishingGameRef.current) return;
           try {
             const res = await apiCall({ action: "get_game", game_id: gameId });
-            if (res.success) {
-              setGame(res.game);
+            if (res.success && res.game) {
+              const normalized = normalizeGame(res.game);
+              if (!movingRef.current) {
+                setGame(normalized);
+              }
               const fetchedMsgs = res.messages || [];
               setMessages(fetchedMsgs);
 
@@ -480,7 +526,7 @@
                 setUnreadCount(newUnread);
               }
 
-              if (res.game.status === "finished" && !finishingGameRef.current) {
+              if (normalized.status === "finished" && !finishingGameRef.current) {
                 finishingGameRef.current = true;
                 const currentGameId = gameId;
                 // Suppression automatique de la discussion dès la fin de la partie
@@ -539,28 +585,36 @@
       };
 
       // Logique Dames 8x8
-      const myColor = game ? (game.player_white === user.username ? "w" : "b") : null;
-      const isMyTurn = game && game.current_turn === myColor && game.status === "playing";
+      const myColor = game
+        ? (normalizeText(game.player_white) === normalizeText(user?.username)
+            ? "w"
+            : normalizeText(game.player_black) === normalizeText(user?.username)
+              ? "b"
+              : null)
+        : null;
+      const isMyTurn = Boolean(game && myColor && game.current_turn === myColor && game.status === "playing");
 
       const getValidMoves = (board, r, c) => {
+        if (!Array.isArray(board) || !board[r]) return [];
         const piece = board[r][c];
-        if (!piece) return [];
-        const isWhite = piece === "w" || piece === "W";
-        const isKing = piece === "W" || piece === "B";
+        if (isEmptyCell(piece)) return [];
+        const p = String(piece).trim();
+        const isWhite = p === "w" || p === "W";
+        const isKing = p === "W" || p === "B";
         const dirs = isKing ? [[-1,-1],[-1,1],[1,-1],[1,1]] : (isWhite ? [[-1,-1],[-1,1]] : [[1,-1],[1,1]]);
         const moves = [];
 
         for (const [dr, dc] of dirs) {
           const nr = r + dr, nc = c + dc;
           if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
-            if (board[nr][nc] === 0) {
+            if (isEmptyCell(board[nr][nc])) {
               moves.push({ r: nr, c: nc, capture: null });
             } else {
-              const target = board[nr][nc];
+              const target = String(board[nr][nc]).trim();
               const targetIsWhite = target === "w" || target === "W";
               if (targetIsWhite !== isWhite) {
                 const jr = r + dr * 2, jc = c + dc * 2;
-                if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && board[jr][jc] === 0) {
+                if (jr >= 0 && jr < 8 && jc >= 0 && jc < 8 && isEmptyCell(board[jr][jc])) {
                   moves.push({ r: jr, c: jc, capture: { r: nr, c: nc } });
                 }
               }
@@ -571,11 +625,25 @@
       };
 
       const handleCellClick = async (r, c) => {
-        if (!isMyTurn) return;
+        if (!game || !Array.isArray(game.board) || !game.board[r]) return;
+        if (movingRef.current) return;
+        if (!isMyTurn) {
+          if (game.status === "playing") {
+            Swal.fire({
+              toast: true,
+              position: "top",
+              icon: "info",
+              title: myColor ? "C'est le tour de votre adversaire" : "Partie en mode spectateur",
+              showConfirmButton: false,
+              timer: 1400
+            });
+          }
+          return;
+        }
         const move = validMoves.find(m => m.r === r && m.c === c);
         if (move && selected) {
           const newBoard = game.board.map(row => [...row]);
-          let piece = newBoard[selected.r][selected.c];
+          let piece = String(newBoard[selected.r][selected.c]).trim();
           newBoard[selected.r][selected.c] = 0;
           if (move.capture) newBoard[move.capture.r][move.capture.c] = 0;
 
@@ -587,29 +655,45 @@
           // Vérifier victoire
           let whiteCount = 0, blackCount = 0;
           newBoard.flat().forEach(cell => {
-            if (cell === "w" || cell === "W") whiteCount++;
-            if (cell === "b" || cell === "B") blackCount++;
+            const p = isEmptyCell(cell) ? "" : String(cell).trim();
+            if (p === "w" || p === "W") whiteCount++;
+            if (p === "b" || p === "B") blackCount++;
           });
           let winner = "";
           if (blackCount === 0) winner = game.player_white;
           else if (whiteCount === 0) winner = game.player_black;
 
           const nextTurn = myColor === "w" ? "b" : "w";
-          setGame({ ...game, board: newBoard, current_turn: nextTurn });
+          movingRef.current = true;
+          setGame({ ...game, board: newBoard, current_turn: nextTurn, ...(winner ? { winner, status: "finished" } : {}) });
           setSelected(null);
           setValidMoves([]);
 
-          await apiCall({
-            action: "make_move",
-            game_id: game.game_id,
-            board_state: newBoard,
-            next_turn: nextTurn,
-            winner
-          });
+          try {
+            await apiCall({
+              action: "make_move",
+              game_id: game.game_id || gameId,
+              board_state: newBoard,
+              next_turn: nextTurn,
+              winner
+            });
+          } catch (e) {
+            Swal.fire({
+              toast: true,
+              position: "top",
+              icon: "error",
+              title: "Erreur réseau lors du coup",
+              showConfirmButton: false,
+              timer: 2000
+            });
+          } finally {
+            movingRef.current = false;
+          }
           return;
         }
 
-        const cell = game.board[r][c];
+        const rawCell = game.board[r][c];
+        const cell = isEmptyCell(rawCell) ? "" : String(rawCell).trim();
         if (cell && ((myColor === "w" && (cell === "w" || cell === "W")) || (myColor === "b" && (cell === "b" || cell === "B")))) {
           setSelected({ r, c });
           setValidMoves(getValidMoves(game.board, r, c));
@@ -765,15 +849,16 @@
                           const isDark = (r + c) % 2 === 1;
                           const isSelected = selected && selected.r === r && selected.c === c;
                           const isValid = validMoves.some(m => m.r === r && m.c === c);
-                          const isWhite = cell === "w" || cell === "W";
-                          const isKing = cell === "W" || cell === "B";
+                          const p = isEmptyCell(cell) ? "" : String(cell).trim();
+                          const isWhite = p === "w" || p === "W";
+                          const isKing = p === "W" || p === "B";
                           return (
                             <div
                               key={`${r}-${c}`}
                               className={`cell ${isDark ? "dark" : "light"} ${isSelected ? "selected" : ""} ${isValid ? "valid-move" : ""}`}
                               onClick={() => handleCellClick(r, c)}
                             >
-                              {cell !== 0 && (
+                              {p !== "" && (
                                 <div className={`piece ${isWhite ? "white" : "black"} ${isKing ? "king" : ""}`}>
                                   {isKing && <i className="fa-solid fa-crown"></i>}
                                 </div>
