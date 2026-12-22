@@ -22,37 +22,109 @@
       --board-light: #f0d9b5;
       --board-dark: #b58863;
       --accent: #3b82f6;
+      --header-h: 56px;
+      --footer-h: 54px;
     }
-    body {
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
       background-color: var(--bg-dark);
       color: #f8fafc;
       font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding-top: 64px;
-      padding-bottom: 70px;
       overscroll-behavior-y: contain;
+    }
+    .app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-top: var(--header-h);
+      padding-bottom: var(--footer-h);
+      display: flex;
+      flex-direction: column;
+    }
+    .app-shell.in-game {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
     .app-header {
       position: fixed;
       top: 0; left: 0; right: 0;
-      height: 58px;
+      height: var(--header-h);
       background: #0f172a;
       border-bottom: 1px solid #334155;
       z-index: 1030;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 15px;
+      padding: 0 14px;
+    }
+    .app-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--footer-h);
+      background: #0f172a;
+      border-top: 1px solid #334155;
+      z-index: 1030;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      line-height: 1.3;
+    }
+    .app-footer .credit-line {
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+    .app-footer .portfolio-link {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .app-footer .portfolio-link:hover {
+      color: #7dd3fc;
+      text-decoration: underline;
+    }
+    .app-main {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .app-shell.in-game .app-main {
+      height: 100%;
+      overflow: hidden;
+      justify-content: center;
+      gap: 10px;
+      padding: 8px 12px;
     }
     .app-card {
       background: var(--card-bg);
       border: 1px solid #334155;
       border-radius: 16px;
     }
-    /* Damier Mobile First */
-    .board-container {
+    /* Damier Mobile First - sans scroll */
+    .board-wrapper {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
-      max-width: 420px;
+    }
+    .board-container {
+      width: min(100%, 420px, calc(100vh - var(--header-h) - var(--footer-h) - 86px));
+      width: min(100%, 420px, calc(100dvh - var(--header-h) - var(--footer-h) - 86px));
       aspect-ratio: 1 / 1;
       margin: 0 auto;
       display: grid;
@@ -61,7 +133,7 @@
       border: 4px solid #475569;
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
     }
     .cell {
       width: 100%;
@@ -108,20 +180,100 @@
     .piece.king i {
       font-size: 0.9rem;
     }
-    /* Chat */
+    /* Bouton Notification Chat */
+    .chat-notif-btn {
+      position: relative;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #38bdf8;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .chat-notif-btn:hover {
+      background: #334155;
+    }
+    .chat-notif-btn.has-unread {
+      color: #facc15;
+      border-color: #ef4444;
+      animation: notifPulse 1.4s infinite;
+    }
+    .chat-notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0f172a;
+    }
+    @keyframes notifPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); transform: scale(1); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); transform: scale(1.06); }
+    }
+    /* Modale Discussion */
+    .chat-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(2px);
+      z-index: 1050;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .chat-modal-card {
+      width: 100%;
+      max-width: 420px;
+      max-height: 82dvh;
+      background: var(--card-bg);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-modal-header {
+      padding: 12px 14px;
+      background: #0f172a;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
     .chat-box {
-      height: 190px;
+      height: 300px;
+      max-height: 55dvh;
       overflow-y: auto;
       background: #0f172a;
-      border-radius: 10px;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
+    .chat-modal-footer {
+      padding: 10px 12px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+    }
     .msg-bubble {
-      max-width: 80%;
-      padding: 6px 11px;
+      max-width: 82%;
+      padding: 7px 11px;
       border-radius: 12px;
       font-size: 0.9rem;
       word-wrap: break-word;
@@ -145,6 +297,10 @@
       text-align: right;
       margin-top: 2px;
     }
+    .player-info-bar {
+      padding: 8px 12px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -164,6 +320,10 @@
       return await res.json();
     }
 
+    function getMessageKey(m, idx) {
+      return m.id ? String(m.id) : `${m.sender}-${m.timestamp}-${idx}-${m.text}`;
+    }
+
     function App() {
       const [user, setUser] = useState(() => {
         const saved = localStorage.getItem("dames_user");
@@ -180,16 +340,60 @@
       const [messages, setMessages] = useState([]);
       const [chatText, setChatText] = useState("");
 
+      const [isChatOpen, setIsChatOpen] = useState(false);
+      const [unreadCount, setUnreadCount] = useState(0);
+
       const [selected, setSelected] = useState(null);
       const [validMoves, setValidMoves] = useState([]);
 
       const chatEndRef = useRef(null);
       const shownInvitesRef = useRef(new Set());
+      const seenMsgKeysRef = useRef(new Set());
+      const isChatOpenRef = useRef(false);
+      const finishingGameRef = useRef(false);
 
-      // Auto-scroll chat
       useEffect(() => {
-        chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
-      }, [messages]);
+        isChatOpenRef.current = isChatOpen;
+      }, [isChatOpen]);
+
+      // Auto-scroll chat when modal is open or new messages arrive
+      useEffect(() => {
+        if (isChatOpen) {
+          chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        }
+      }, [messages, isChatOpen]);
+
+      // Reset chat state & delete messages automatically when a game ends
+      const cleanupFinishedGame = async (targetGameId) => {
+        setIsChatOpen(false);
+        setMessages([]);
+        setUnreadCount(0);
+        setChatText("");
+        seenMsgKeysRef.current.clear();
+        setSelected(null);
+        setValidMoves([]);
+        if (targetGameId) {
+          try {
+            await apiCall({ action: "delete_messages", game_id: targetGameId });
+          } catch (e) {}
+        }
+        setGameId(null);
+        setGame(null);
+        localStorage.removeItem("dames_game_id");
+        finishingGameRef.current = false;
+      };
+
+      const openChatModal = () => {
+        messages.forEach((m, idx) => seenMsgKeysRef.current.add(getMessageKey(m, idx)));
+        setUnreadCount(0);
+        setIsChatOpen(true);
+      };
+
+      const closeChatModal = () => {
+        messages.forEach((m, idx) => seenMsgKeysRef.current.add(getMessageKey(m, idx)));
+        setUnreadCount(0);
+        setIsChatOpen(false);
+      };
 
       // Polling Lobby (Heartbeat & Invitations)
       useEffect(() => {
@@ -236,21 +440,42 @@
       // Polling Partie en cours + Chat
       useEffect(() => {
         if (!user || !gameId) return;
+        finishingGameRef.current = false;
+
         const pollGame = async () => {
+          if (finishingGameRef.current) return;
           try {
             const res = await apiCall({ action: "get_game", game_id: gameId });
             if (res.success) {
               setGame(res.game);
-              setMessages(res.messages || []);
-              if (res.game.status === "finished") {
+              const fetchedMsgs = res.messages || [];
+              setMessages(fetchedMsgs);
+
+              if (isChatOpenRef.current) {
+                fetchedMsgs.forEach((m, idx) => seenMsgKeysRef.current.add(getMessageKey(m, idx)));
+                setUnreadCount(0);
+              } else {
+                let newUnread = 0;
+                fetchedMsgs.forEach((m, idx) => {
+                  const key = getMessageKey(m, idx);
+                  if (m.sender !== user.username && !seenMsgKeysRef.current.has(key)) {
+                    newUnread++;
+                  }
+                });
+                setUnreadCount(newUnread);
+              }
+
+              if (res.game.status === "finished" && !finishingGameRef.current) {
+                finishingGameRef.current = true;
+                const currentGameId = gameId;
+                // Suppression automatique de la discussion dès la fin de la partie
+                await cleanupFinishedGame(currentGameId);
                 Swal.fire({
                   title: "Partie terminée !",
-                  text: res.game.winner === user.username ? "Félicitations, vous avez gagné !" : `Vainqueur : ${res.game.winner}`,
+                  text: res.game.winner === user.username
+                    ? "Félicitations, vous avez gagné ! La discussion a été supprimée."
+                    : `Vainqueur : ${res.game.winner}. La discussion a été supprimée.`,
                   icon: res.game.winner === user.username ? "success" : "info"
-                }).then(() => {
-                  setGameId(null);
-                  setGame(null);
-                  localStorage.removeItem("dames_game_id");
                 });
               }
             }
@@ -287,6 +512,10 @@
         setUser(null);
         setGameId(null);
         setGame(null);
+        setMessages([]);
+        setUnreadCount(0);
+        setIsChatOpen(false);
+        seenMsgKeysRef.current.clear();
       };
 
       const invitePlayer = async (target) => {
@@ -380,44 +609,71 @@
         if (!chatText.trim()) return;
         const text = chatText;
         setChatText("");
-        setMessages([...messages, { id: Date.now(), sender: user.username, text, timestamp: "..." }]);
+        const tempMsg = { id: Date.now(), sender: user.username, text, timestamp: "..." };
+        seenMsgKeysRef.current.add(String(tempMsg.id));
+        setMessages(prev => [...prev, tempMsg]);
         await apiCall({ action: "send_message", game_id: gameId, sender: user.username, text });
       };
 
       const handleQuitGame = () => {
         Swal.fire({
           title: "Quitter la partie ?",
-          text: "Vous serez déclaré perdant.",
+          text: "Vous serez déclaré perdant et la discussion sera supprimée.",
           icon: "warning",
           showCancelButton: true,
-          confirmButtonText: "Oui, quitter"
+          confirmButtonText: "Oui, quitter",
+          cancelButtonText: "Annuler"
         }).then(async (res) => {
           if (res.isConfirmed) {
+            finishingGameRef.current = true;
+            const currentGameId = gameId;
             const opponent = game.player_white === user.username ? game.player_black : game.player_white;
-            await apiCall({ action: "leave_game", game_id: gameId, winner: opponent });
-            setGameId(null);
-            setGame(null);
-            localStorage.removeItem("dames_game_id");
+            try {
+              await apiCall({ action: "leave_game", game_id: currentGameId, winner: opponent });
+            } catch (e) {}
+            await cleanupFinishedGame(currentGameId);
           }
         });
       };
 
+      const inGameView = Boolean(user && gameId);
+
       return (
-        <div>
+        <div className={`app-shell ${inGameView ? "in-game" : ""}`}>
           <header className="app-header">
             <div className="d-flex align-items-center gap-2">
               <i className="fa-solid fa-chess-board text-warning fs-4"></i>
-              <span className="fw-bold fs-5">Dames Online</span>
+              <span className="fw-bold fs-6">Dames Online</span>
             </div>
             {user && (
               <div className="d-flex align-items-center gap-2">
-                <span className="badge bg-primary"><i className="fa-solid fa-user me-1"></i>{user.username}</span>
-                <button onClick={logout} className="btn btn-sm btn-outline-danger"><i className="fa-solid fa-right-from-bracket"></i></button>
+                {inGameView && (
+                  <button
+                    type="button"
+                    onClick={openChatModal}
+                    className={`chat-notif-btn ${unreadCount > 0 ? "has-unread" : ""}`}
+                    title={unreadCount > 0 ? `${unreadCount} nouveau(x) message(s)` : "Ouvrir la discussion"}
+                    aria-label="Ouvrir la discussion"
+                  >
+                    <i className={`fa-solid ${unreadCount > 0 ? "fa-bell" : "fa-comments"}`}></i>
+                    {unreadCount > 0 && (
+                      <span className="chat-notif-badge">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+                <span className="badge bg-primary">
+                  <i className="fa-solid fa-user me-1"></i>{user.username}
+                </span>
+                <button onClick={logout} className="btn btn-sm btn-outline-danger" title="Déconnexion">
+                  <i className="fa-solid fa-right-from-bracket"></i>
+                </button>
               </div>
             )}
           </header>
 
-          <main className="container py-2" style={{ maxWidth: "480px" }}>
+          <main className="app-main">
             {!user ? (
               /* AUTHENTIFICATION */
               <div className="app-card p-4 mt-4 shadow">
@@ -469,25 +725,25 @@
                 )}
               </div>
             ) : (
-              /* PARTIE + DISCUSSION */
-              <div className="d-flex flex-column gap-3">
-                {game && (
-                  <>
-                    <div className="d-flex justify-content-between align-items-center app-card p-2 px-3">
-                      <div className="small">
-                        <div><strong>Blancs:</strong> {game.player_white}</div>
-                        <div><strong>Noirs:</strong> {game.player_black}</div>
-                      </div>
-                      <div className="text-end">
-                        <span className={`badge ${isMyTurn ? "bg-success" : "bg-warning text-dark"} mb-1`}>
-                          {isMyTurn ? "Votre tour" : "Tour adverse"}
-                        </span>
-                        <div>
-                          <button onClick={handleQuitGame} className="btn btn-sm btn-outline-danger py-0 px-2">Quitter</button>
-                        </div>
+              /* PARTIE SANS SCROLL (Damier uniquement) */
+              game && (
+                <>
+                  <div className="d-flex justify-content-between align-items-center app-card player-info-bar">
+                    <div className="small lh-sm">
+                      <div><strong>Blancs:</strong> {game.player_white}</div>
+                      <div><strong>Noirs:</strong> {game.player_black}</div>
+                    </div>
+                    <div className="text-end">
+                      <span className={`badge ${isMyTurn ? "bg-success" : "bg-warning text-dark"} mb-1`}>
+                        {isMyTurn ? "Votre tour" : "Tour adverse"}
+                      </span>
+                      <div>
+                        <button onClick={handleQuitGame} className="btn btn-sm btn-outline-danger py-0 px-2">Quitter</button>
                       </div>
                     </div>
+                  </div>
 
+                  <div className="board-wrapper">
                     <div className="board-container">
                       {game.board.map((row, r) =>
                         row.map((cell, c) => {
@@ -512,29 +768,74 @@
                         })
                       )}
                     </div>
-
-                    {/* DISCUSSION */}
-                    <div className="app-card p-2">
-                      <div className="small fw-bold mb-1 px-1"><i className="fa-solid fa-comments me-1 text-info"></i>Discussion</div>
-                      <div className="chat-box mb-2">
-                        {messages.map(m => (
-                          <div key={m.id} className={`msg-bubble ${m.sender === user.username ? "msg-me" : "msg-other"}`}>
-                            <div>{m.text}</div>
-                            <span className="msg-time">{m.sender !== user.username ? `${m.sender} · ` : ""}{m.timestamp}</span>
-                          </div>
-                        ))}
-                        <div ref={chatEndRef} />
-                      </div>
-                      <form onSubmit={handleSendChat} className="input-group input-group-sm">
-                        <input type="text" className="form-control bg-dark text-white border-secondary" placeholder="Écrire un message..." value={chatText} onChange={e => setChatText(e.target.value)} />
-                        <button type="submit" className="btn btn-primary"><i className="fa-solid fa-paper-plane"></i></button>
-                      </form>
-                    </div>
-                  </>
-                )}
-              </div>
+                  </div>
+                </>
+              )
             )}
           </main>
+
+          {/* MODALE DISCUSSION */}
+          {inGameView && isChatOpen && (
+            <div className="chat-modal-backdrop" onClick={closeChatModal}>
+              <div className="chat-modal-card" onClick={e => e.stopPropagation()}>
+                <div className="chat-modal-header">
+                  <div className="fw-bold small d-flex align-items-center gap-2">
+                    <i className="fa-solid fa-comments text-info"></i>
+                    <span>Discussion de la partie</span>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white btn-sm"
+                    onClick={closeChatModal}
+                    aria-label="Fermer"
+                  ></button>
+                </div>
+                <div className="chat-box">
+                  {messages.length === 0 ? (
+                    <div className="text-center text-secondary small my-auto">
+                      Aucun message pour le moment.
+                    </div>
+                  ) : (
+                    messages.map((m, idx) => (
+                      <div key={getMessageKey(m, idx)} className={`msg-bubble ${m.sender === user.username ? "msg-me" : "msg-other"}`}>
+                        <div>{m.text}</div>
+                        <span className="msg-time">{m.sender !== user.username ? `${m.sender} · ` : ""}{m.timestamp}</span>
+                      </div>
+                    ))
+                  )}
+                  <div ref={chatEndRef} />
+                </div>
+                <form onSubmit={handleSendChat} className="chat-modal-footer">
+                  <div className="input-group input-group-sm">
+                    <input
+                      type="text"
+                      className="form-control bg-dark text-white border-secondary"
+                      placeholder="Écrire un message..."
+                      value={chatText}
+                      onChange={e => setChatText(e.target.value)}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn-primary" aria-label="Envoyer">
+                      <i className="fa-solid fa-paper-plane"></i>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* FOOTER FIXE */}
+          <footer className="app-footer">
+            <div className="credit-line">Créé Par : M.Seddik ELidrissi</div>
+            <a
+              href="https://mywebs-steel.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="portfolio-link"
+            >
+              Visitez mon Portfolio
+            </a>
+          </footer>
         </div>
       );
     }
