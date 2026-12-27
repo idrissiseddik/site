@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>🎱 Billard Online — 2 Joueurs</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body,#root{height:100%;width:100%;overflow:hidden}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0a0a0a;color:#fff;user-select:none;-webkit-user-select:none}
+
+.game-screen{display:flex;flex-direction:column;height:100vh;height:100dvh;width:100%;background:#0a0a0a;overflow:hidden;position:relative}
+
+.scoreboard{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#1a1a1a;border-bottom:2px solid #333;gap:6px}
+.player{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:10px;transition:all .3s;min-width:0}
+.player.active{background:rgba(255,215,0,.2);box-shadow:0 0 12px rgba(255,215,0,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 12px rgba(255,215,0,.5)}50%{box-shadow:0 0 22px rgba(255,215,0,.9)}}
+.player .name{font-size:.78rem;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:95px}
+.player .score{font-size:1.25rem;font-weight:800;color:#ffd700;line-height:1.1}
+.vs{font-size:.72rem;opacity:.5;font-weight:700}
+
+.btn-hub{
+  background:rgba(255,215,0,.15);
+  border:1px solid #ffd700;
+  color:#ffd700;
+  border-radius:10px;
+  padding:6px 10px;
+  font-size:.78rem;
+  font-weight:700;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  position:relative;
+  flex-shrink:0;
+}
+.btn-hub:hover{background:rgba(255,215,0,.25)}
+.badge-dot{
+  position:absolute;top:-5px;right:-5px;
+  background:#ef4444;color:#fff;font-size:.65rem;font-weight:800;
+  min-width:17px;height:17px;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;padding:0 4px;
+}
+
+.canvas-wrapper{flex:1;min-height:0;width:100%;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+
+.controls-footer{
+  flex-shrink:0;background:#1a1a1a;border-top:2px solid #333;
+  padding:8px 12px;padding-bottom:max(8px, env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:6px;
+}
+.hint-line{text-align:center;font-size:.74rem;font-weight:600;color:#d1d5db;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+.controls-row{display:flex;align-items:stretch;gap:8px;width:100%;flex-wrap:nowrap}
+.sliders-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.bar-control{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px 10px;min-width:0}
+.bar-label{font-size:.7rem;font-weight:700;color:#ffd700;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.bar-label.aim-label{color:#60a5fa}
+.bar-slider{flex:1;min-width:50px;height:6px;-webkit-appearance:none;appearance:none;border-radius:4px;outline:none;cursor:pointer}
+.bar-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#ffd700;border:2px solid #0a1f14;box-shadow:0 2px 6px rgba(0,0,0,.5);cursor:pointer}
+.bar-slider.aim-slider::-webkit-slider-thumb{background:#60a5fa}
+.bar-slider:disabled{opacity:.45;cursor:not-allowed}
+.bar-value{font-size:.74rem;font-weight:800;min-width:34px;text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.btn-shoot{flex-shrink:0;background:#ffd700;color:#0a1f14;border:none;padding:0 16px;font-size:.86rem;font-weight:800;border-radius:10px;box-shadow:0 3px 10px rgba(255,215,0,.3);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.btn-shoot:disabled{background:#444;color:#888;box-shadow:none;cursor:not-allowed}
+
+/* Start & Login */
+.start-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;height:100dvh;padding:20px;background:radial-gradient(ellipse at center,#2d5e3e 0%,#0a1f14 100%);gap:14px;text-align:center;overflow-y:auto}
+.start-screen h1{font-size:2.3rem;color:#ffd700;text-shadow:2px 2px 10px rgba(0,0,0,.6);font-weight:800}
+.auth-card{background:rgba(0,0,0,.55);border:1px solid rgba(255,215,0,.3);padding:18px 20px;border-radius:16px;width:100%;max-width:350px;text-align:left;display:flex;flex-direction:column;gap:10px}
+.auth-card input{background:#111;border:1px solid #444;color:#fff;border-radius:10px;padding:9px 12px;width:100%;font-size:.9rem}
+.auth-card input:focus{outline:none;border-color:#ffd700}
+.btn-play{background:#ffd700;color:#0a1f14;border:none;padding:11px 28px;font-size:1rem;font-weight:800;border-radius:30px;box-shadow:0 5px 16px rgba(0,0,0,.4);cursor:pointer}
+.btn-secondary-outline{background:transparent;color:#ffd700;border:1px solid #ffd700;padding:8px 18px;font-size:.86rem;font-weight:700;border-radius:30px;cursor:pointer}
+
+/* Overlay Modal Plein Écran / Réduite */
+.online-modal-backdrop{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(10,14,12,.96);
+  display:flex;flex-direction:column;
+  backdrop-filter:blur(6px);
+}
+.online-modal-header{
+  flex-shrink:0;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px;background:#14261c;border-bottom:1px solid rgba(255,215,0,.25);
+}
+.online-modal-body{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+.minimized-bar{
+  position:fixed;right:12px;bottom:86px;z-index:2001;
+  background:#14261c;border:2px solid #ffd700;color:#fff;
+  border-radius:30px;padding:8px 14px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 6px 20px rgba(0,0,0,.6);cursor:pointer;
+  font-size:.82rem;font-weight:700;
+}
+.tab-bar{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{flex:1;min-width:90px;padding:8px 10px;border-radius:10px;border:1px solid #334;background:#1b2420;color:#ccc;font-size:.8rem;font-weight:700;cursor:pointer}
+.tab-btn.active{background:#ffd700;color:#0a1f14;border-color:#ffd700}
+
+.user-row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:10px 12px;border-radius:12px;gap:8px;transition:background .15s,border-color .15s}
+.user-row.clickable{cursor:pointer}
+.user-row.clickable:hover{background:rgba(255,215,0,.14);border-color:rgba(255,215,0,.5)}
+.online-list-card{background:rgba(0,0,0,.55);border:1px solid rgba(255,215,0,.3);padding:16px 18px;border-radius:16px;width:100%;max-width:380px;text-align:left;display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:hidden}
+.online-list-scroll{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:36vh;padding-right:2px}
+.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.status-dot.online{background:#4ade80}
+.status-dot.playing{background:#facc15}
+
+.chat-box{flex:1;min-height:220px;max-height:55vh;overflow-y:auto;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.chat-msg{max-width:82%;padding:8px 12px;border-radius:12px;font-size:.84rem;line-height:1.35;word-break:break-word}
+.chat-msg.me{align-self:flex-start;background:#1e6b43;color:#fff}
+.chat-msg.them{align-self:flex-end;background:#262626;color:#eee}
+.chat-input-row{display:flex;gap:8px}
+.chat-input-row input{flex:1;background:#111;border:1px solid #444;color:#fff;border-radius:10px;padding:9px 12px;font-size:.88rem}
+
+.dev-footer{
+  flex-shrink:0;
+  text-align:center;
+  padding:5px 8px;
+  background:#111;
+  border-top:1px solid rgba(255,215,0,.22);
+  font-size:.7rem;
+  line-height:1.35;
+  color:#d1d5db;
+  width:100%;
+}
+.dev-footer .dev-name{color:#ffd700;font-weight:700}
+.dev-footer a{color:#60a5fa;text-decoration:none;font-weight:600}
+.dev-footer a:hover{text-decoration:underline}
+.swal2-footer{border-top:1px solid rgba(0,0,0,.12)!important;font-size:.78rem!important;line-height:1.4!important;text-align:center!important}
+.swal2-container{z-index:99999!important}
+
+.floating-chat-fab{
+  position:fixed;
+  right:14px;
+  bottom:132px;
+  z-index:1500;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:2px solid #ffd700;
+  background:linear-gradient(135deg,#1e6b43 0%,#0f3d26 100%);
+  color:#ffd700;
+  font-size:1.25rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.55),0 0 12px rgba(255,215,0,.35);
+  cursor:pointer;
+  transition:transform .15s;
+}
+.floating-chat-fab:active{transform:scale(.92)}
+.floating-chat-widget{
+  position:fixed;
+  right:12px;
+  bottom:132px;
+  z-index:1600;
+  width:min(330px,calc(100vw - 24px));
+  height:360px;
+  max-height:calc(100dvh - 200px);
+  background:rgba(16,24,20,.96);
+  border:1.5px solid #ffd700;
+  border-radius:16px;
+  box-shadow:0 12px 32px rgba(0,0,0,.7);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  backdrop-filter:blur(8px);
+}
+.fcw-header{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:8px 12px;
+  background:linear-gradient(90deg,#142b1e,#1d3d2b);
+  border-bottom:1px solid rgba(255,215,0,.28);
+  font-size:.84rem;
+  font-weight:700;
+  color:#ffd700;
+}
+.fcw-body{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  padding:8px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.fcw-footer{
+  flex-shrink:0;
+  padding:8px;
+  background:#0e1712;
+  border-top:1px solid rgba(255,255,255,.1);
+  display:flex;
+  gap:6px;
+}
+.fcw-footer input{
+  flex:1;
+  min-width:0;
+  background:#1a241f;
+  border:1px solid #3c4d44;
+  color:#fff;
+  border-radius:10px;
+  padding:6px 10px;
+  font-size:.82rem;
+}
+.fcw-footer input:focus{outline:none;border-color:#ffd700}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useLayoutEffect } = React;
+
+// =========================================================================
+// >>> COLLEZ VOTRE LIEN GOOGLE APPS SCRIPT ICI ENTRE LES GUILLEMETS <<<
+// Exemple : const DEFAULT_API_URL = 'https://script.google.com/macros/s/XXXX/exec';
+// =========================================================================
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyKWHo3bUL5GjhNt4bzm7-wgblUcIYMLo8sfqCWjuWdU_R0xobCQ9fv_PwZX8-N76NS/exec';
+
+const FRICTION = 0.985;
+const MIN_SPEED = 0.1;
+const WALL_BOUNCE = 0.8;
+const MAX_POWER = 18;
+const BORDER = 12;
+
+const BALL_COLORS = [
+  '#ffd700','#1e90ff','#dc143c','#9400d3','#ff8c00',
+  '#228b22','#8b0000','#000000','#ff69b4','#00ced1'
+];
+
+
+const DEV_FOOTER_HTML = '<div style="text-align:center;font-size:.76rem;line-height:1.4"><span style="font-weight:700;color:#b45309">Développé Par : M.Seddik ELidrissi</span><br><a href="https://mywebs-steel.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:600;text-decoration:none">Visitez mon portfolio</a></div>';
+const _origSwalFire = Swal.fire.bind(Swal);
+Swal.fire = function(...args) {
+  if (args.length === 1 && typeof args[0] === 'object' && args[0] !== null) {
+    if (!args[0].toast && !args[0].footer) {
+      args[0] = { ...args[0], footer: DEV_FOOTER_HTML };
+    }
+  } else if (args.length >= 1 && typeof args[0] === 'string') {
+    args = [{ title: args[0], text: args[1] || '', icon: args[2] || undefined, footer: DEV_FOOTER_HTML }];
+  }
+  return _origSwalFire(...args);
+};
+
+const Toast = Swal.mixin({
+  toast: true, position: 'top', showConfirmButton: false,
+  timer: 2000, timerProgressBar: true
+});
+
+// Notifications sonores claires (Web Audio API - sans fichier externe)
+let audioCtx = null;
+function playSound(type = 'msg') {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const beep = (freq, start, dur, vol = 0.35, wave = 'triangle') => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + start);
+      gain.gain.setValueAtTime(vol, now + start);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + start);
+      osc.stop(now + start + dur);
+    };
+    if (type === 'invite') {
+      beep(660, 0, 0.18, 0.4, 'sine');
+      beep(880, 0.2, 0.25, 0.45, 'sine');
+      beep(1100, 0.42, 0.35, 0.4, 'sine');
+    } else if (type === 'accepted') {
+      beep(523, 0, 0.15, 0.4, 'triangle');
+      beep(659, 0.15, 0.15, 0.4, 'triangle');
+      beep(784, 0.3, 0.35, 0.45, 'triangle');
+    } else if (type === 'alert') {
+      beep(880, 0, 0.14, 0.45, 'square');
+      beep(880, 0.2, 0.14, 0.45, 'square');
+      beep(1046, 0.4, 0.28, 0.45, 'square');
+    } else {
+      beep(740, 0, 0.12, 0.35, 'sine');
+      beep(988, 0.12, 0.18, 0.35, 'sine');
+    }
+  } catch (e) {}
+}
+
+
+function getPowerColor(pct) {
+  if (pct < 40) return '#4ade80';
+  if (pct < 75) return '#ffd700';
+  return '#f87171';
+}
+
+function normDeg(deg) {
+  let d = Math.round(deg) % 360;
+  if (d < 0) d += 360;
+  return d;
+}
+
+async function apiCall(apiUrl, payload) {
+  if (!apiUrl) return { ok: false, error: 'Service temporairement indisponible.' };
+  const res = await fetch(apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  return await res.json();
+}
+
+function DevFooter() {
+  return (
+    <div className="dev-footer">
+      <div>Développé Par : <span className="dev-name">M.Seddik ELidrissi</span></div>
+      <div>
+        <a href="https://mywebs-steel.vercel.app/" target="_blank" rel="noopener noreferrer">
+          Visitez mon portfolio
+        </a>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  // Auth & API
+  const apiUrl = DEFAULT_API_URL;
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('billard_user') || 'null'); } catch { return null; }
+  });
+  const [loginInput, setLoginInput] = useState('');
+  const [passInput, setPassInput] = useState('');
+  const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+  const [authLoading, setAuthLoading] = useState(false);
+
+  // Screen & Online state
+  const [screen, setScreen] = useState('start'); // 'start' | 'game'
+  const [onlineMode, setOnlineMode] = useState(false);
+  const [gameId, setGameId] = useState('');
+  const [opponent, setOpponent] = useState('');
+  const [myIndex, setMyIndex] = useState(0); // 0 = player1, 1 = player2
+  const [paused, setPaused] = useState(false);
+
+  // Modal plein écran / réduite
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMinimized, setModalMinimized] = useState(false);
+  const [activeTab, setActiveTab] = useState('users');
+  const [chatWidgetOpen, setChatWidgetOpen] = useState(false); // 'users' | 'chat' | 'invites' | 'alerts'
+
+  // Lobby data
+  const [onlineUsers, setOnlineUsers] = useState([]);
+  const [invites, setInvites] = useState([]);
+  const [chatTarget, setChatTarget] = useState('');
+  const [chatMessages, setChatMessages] = useState([]);
+  const [chatText, setChatText] = useState('');
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [alertsLog, setAlertsLog] = useState([]);
+
+  // Game state
+  const [phase, setPhase] = useState('aiming');
+  const [scores, setScores] = useState([0, 0]);
+  const [currentPlayer, setCurrentPlayer] = useState(0);
+  const [hint, setHint] = useState('');
+  const [powerPct, setPowerPct] = useState(60);
+  const [aimDeg, setAimDeg] = useState(0);
+
+  const phaseRef = useRef('aiming');
+  const scoresRef = useRef([0, 0]);
+  const currentPlayerRef = useRef(0);
+  const powerPctRef = useRef(60);
+  const aimAngleRef = useRef(0);
+  const canvasRef = useRef(null);
+  const gameRef = useRef({
+    width: 0, height: 0, balls: [], pockets: [],
+    shooting: false, shotStats: { ballsPotted: 0, cuePotted: false }, dpr: 1,
+    currentPlayer: 0
+  });
+  const aimingRef = useRef(false);
+  const rafRef = useRef(null);
+  const initializedRef = useRef(false);
+  const lastRemoteUpdateRef = useRef('');
+  const seenInviteIdsRef = useRef(new Set());
+  const seenMsgIdsRef = useRef(new Set());
+  const chatEndRef = useRef(null);
+  const chatInitializedRef = useRef(false);
+  const seenAcceptedGameIdsRef = useRef(new Set());
+  const invitesInitializedRef = useRef(false);
+
+  useEffect(() => { scoresRef.current = scores; }, [scores]);
+  useEffect(() => { currentPlayerRef.current = currentPlayer; }, [currentPlayer]);
+  useEffect(() => { powerPctRef.current = powerPct; }, [powerPct]);
+  useEffect(() => {
+    if (chatEndRef.current) chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
+  }, [chatMessages, activeTab, modalOpen, chatWidgetOpen]);
+
+  function setPhaseBoth(p) { phaseRef.current = p; setPhase(p); }
+
+  async function handleAuth(e) {
+    e.preventDefault();
+    if (!apiUrl.trim()) {
+      Swal.fire('URL manquante', 'Service temporairement indisponible.', 'warning');
+      return;
+    }
+    if (!loginInput.trim() || !passInput.trim()) return;
+    setAuthLoading(true);
+    try {
+      const res = await apiCall(apiUrl, {
+        action: authMode === 'register' ? 'register' : 'login',
+        login: loginInput.trim(),
+        password: passInput.trim()
+      });
+      if (!res.ok) {
+        Swal.fire('Erreur', res.error || 'Connexion impossible.', 'error');
+      } else {
+        invitesInitializedRef.current = false;
+        chatInitializedRef.current = false;
+        seenAcceptedGameIdsRef.current = new Set();
+        seenInviteIdsRef.current = new Set();
+        seenMsgIdsRef.current = new Set();
+        setUser(res.user);
+        localStorage.setItem('billard_user', JSON.stringify(res.user));
+        Toast.fire({ icon: 'success', title: `Bienvenue ${res.user.login} !` });
+      }
+    } catch (err) {
+      Swal.fire('Erreur réseau', String(err.message || err), 'error');
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function handleLogout() {
+    if (user && apiUrl) {
+      try { await apiCall(apiUrl, { action: 'logout', login: user.login }); } catch {}
+    }
+    setUser(null);
+    setOnlineMode(false);
+    setGameId('');
+    setOpponent('');
+    localStorage.removeItem('billard_user');
+    seenInviteIdsRef.current = new Set();
+    seenAcceptedGameIdsRef.current = new Set();
+    seenMsgIdsRef.current = new Set();
+    invitesInitializedRef.current = false;
+    chatInitializedRef.current = false;
+    setInvites([]);
+    setChatMessages([]);
+    setAlertsLog([]);
+    setUnreadCount(0);
+    setScreen('start');
+    setModalOpen(false);
+  }
+
+  async function handleForfeitGame() {
+    const r = await Swal.fire({
+      icon: 'warning',
+      title: 'Terminer la partie ?',
+      text: 'Si vous terminez maintenant, vous serez déclaré perdant.',
+      showCancelButton: true,
+      confirmButtonText: 'Oui, abandonner',
+      cancelButtonText: 'Annuler',
+      confirmButtonColor: '#ef4444'
+    });
+    if (!r.isConfirmed) return;
+
+    if (onlineMode && opponent && user) {
+      try {
+        await apiCall(apiUrl, {
+          action: 'sendAlert',
+          from: user.login,
+          to: opponent,
+          gameId: gameId || '',
+          type: 'forfeit',
+          message: `${user.login} a abandonné la partie.`
+        });
+        await apiCall(apiUrl, {
+          action: 'syncGame',
+          gameId,
+          status: 'forfeit'
+        });
+      } catch {}
+    }
+
+    playSound('alert');
+    setGameId('');
+    setOnlineMode(false);
+    setOpponent('');
+    setPaused(false);
+    Swal.fire({
+      icon: 'error',
+      title: '😞 Partie terminée',
+      text: 'Vous avez abandonné et êtes déclaré perdant.',
+      confirmButtonText: 'Retour',
+      confirmButtonColor: '#ffd700'
+    }).then(() => { initializedRef.current = false; setScreen('start'); });
+  }
+
+  // Heartbeat + polling utilisateurs, invitations, alertes, chat
+  useEffect(() => {
+    if (!user || !apiUrl) return;
+    let cancelled = false;
+
+    async function poll() {
+      if (cancelled) return;
+      try {
+        await apiCall(apiUrl, {
+          action: 'heartbeat',
+          login: user.login,
+          status: gameId ? 'playing' : 'online',
+          currentGameId: gameId || ''
+        });
+
+        const [uRes, iRes, aRes] = await Promise.all([
+          apiCall(apiUrl, { action: 'getOnlineUsers', login: user.login }),
+          apiCall(apiUrl, { action: 'getInvites', login: user.login }),
+          apiCall(apiUrl, { action: 'getAlerts', login: user.login })
+        ]);
+
+        if (uRes.ok) setOnlineUsers(uRes.users || []);
+        if (iRes.ok) {
+          const list = iRes.invites || [];
+          setInvites(list);
+          const pendingList = list.filter(i => String(i.to) === user.login && i.status === 'pending');
+          pendingList.forEach(inv => {
+            if (!seenInviteIdsRef.current.has(inv.id)) {
+              seenInviteIdsRef.current.add(inv.id);
+              playSound('invite');
+              Swal.fire({
+                icon: 'question',
+                title: '🎱 Nouvelle invitation !',
+                text: `${inv.from} vous invite à jouer au billard.`,
+                showCancelButton: true,
+                confirmButtonText: 'Accepter',
+                cancelButtonText: 'Refuser',
+                confirmButtonColor: '#22c55e',
+                cancelButtonColor: '#ef4444'
+              }).then(r => {
+                if (r.isConfirmed) respondToInvite(inv.id, 'accepted');
+                else if (r.dismiss === Swal.DismissReason.cancel) respondToInvite(inv.id, 'declined');
+              });
+            }
+          });
+          if (!modalOpen || modalMinimized) {
+            setUnreadCount(prev => Math.max(pendingList.length, prev));
+          }
+          // Au premier chargement après connexion, ignorer les anciennes invitations déjà acceptées
+          if (!invitesInitializedRef.current) {
+            list.forEach(i => {
+              if (i.status === 'accepted' && i.gameId) seenAcceptedGameIdsRef.current.add(String(i.gameId));
+              if (i.status === 'pending' && i.id) seenInviteIdsRef.current.add(String(i.id));
+            });
+            invitesInitializedRef.current = true;
+          } else {
+            // Vérifier seulement les NOUVELLES invitations acceptées pendant cette session
+            const accepted = list.find(i =>
+              String(i.from) === user.login &&
+              i.status === 'accepted' &&
+              i.gameId &&
+              i.gameId !== gameId &&
+              !seenAcceptedGameIdsRef.current.has(String(i.gameId))
+            );
+            if (accepted && !gameId) {
+              seenAcceptedGameIdsRef.current.add(String(accepted.gameId));
+              playSound('accepted');
+              Swal.fire({ icon: 'success', title: '✅ Invitation acceptée !', text: `${accepted.to} a accepté votre invitation !`, timer: 2500, showConfirmButton: false });
+              startOnlineGame(accepted.gameId, user.login, accepted.to, 0);
+            }
+          }
+        }
+
+        if (aRes.ok && (aRes.alerts || []).length > 0) {
+          aRes.alerts.forEach(alt => {
+            setAlertsLog(prev => [alt, ...prev].slice(0, 30));
+            if (alt.type === 'pause') {
+              playSound('alert');
+              setPaused(true);
+              Swal.fire({ icon: 'warning', title: '⏸️ Pause', text: `${alt.from} a mis la partie en pause.`, timer: 3500, showConfirmButton: false });
+            } else if (alt.type === 'resume') {
+              playSound('msg');
+              setPaused(false);
+              Swal.fire({ icon: 'info', title: '▶️ Reprise', text: `${alt.from} a repris la partie.`, timer: 2500, showConfirmButton: false });
+            } else if (alt.type === 'turn') {
+              playSound('alert');
+              Swal.fire({ icon: 'info', title: '⏱️ C’est votre tour !', text: `${alt.from} vous rappelle de jouer.`, timer: 3500, showConfirmButton: false });
+            } else if (alt.type === 'invite_accepted') {
+              playSound('accepted');
+              Swal.fire({ icon: 'success', title: '✅ Invitation acceptée !', text: alt.message, timer: 2500, showConfirmButton: false });
+            } else if (alt.type === 'forfeit') {
+              playSound('accepted');
+              setGameId('');
+              setOnlineMode(false);
+              setOpponent('');
+              setPaused(false);
+              Swal.fire({
+                icon: 'success',
+                title: '🏆 Victoire !',
+                text: `${alt.from} a terminé / abandonné la partie. Vous gagnez !`,
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#ffd700'
+              }).then(() => { initializedRef.current = false; setScreen('start'); });
+            }
+          });
+        }
+
+        const onlineLogins = (uRes.ok ? (uRes.users || []).map(u => u.login) : []).filter(Boolean);
+        const activePeer = chatTarget || opponent || onlineLogins[0] || '';
+        const peersToCheck = [...new Set([activePeer, ...onlineLogins].filter(Boolean))];
+        if (peersToCheck.length > 0) {
+          if (!chatTarget && !opponent && activePeer) setChatTarget(activePeer);
+          const chatResults = await Promise.all(
+            peersToCheck.map(p =>
+              apiCall(apiUrl, { action: 'getChat', user1: user.login, user2: p, gameId: '' })
+                .then(r => ({ peer: p, res: r }))
+                .catch(() => ({ peer: p, res: { ok: false } }))
+            )
+          );
+          let hasNew = false;
+          let latestSender = '';
+          chatResults.forEach(({ peer: p, res: cRes }) => {
+            if (!cRes || !cRes.ok) return;
+            const msgs = cRes.messages || [];
+            msgs.forEach(m => {
+              const mid = String(m.id || (m.from + '_' + m.to + '_' + (m.createdAt || '') + '_' + m.message));
+              if (!seenMsgIdsRef.current.has(mid)) {
+                seenMsgIdsRef.current.add(mid);
+                if (chatInitializedRef.current && String(m.from) !== user.login) {
+                  hasNew = true;
+                  latestSender = String(m.from);
+                  playSound('msg');
+                  Toast.fire({
+                    icon: 'info',
+                    title: `💬 ${m.from}: ${String(m.message).slice(0, 50)}`
+                  });
+                }
+              }
+            });
+            if (p === activePeer) {
+              setChatMessages(msgs);
+            }
+          });
+          chatInitializedRef.current = true;
+          if (hasNew && (!modalOpen || modalMinimized || activeTab !== 'chat')) {
+            setUnreadCount(prev => prev + 1);
+          }
+          if (hasNew && latestSender && !chatTarget && !opponent) {
+            setChatTarget(latestSender);
+          }
+        }
+
+        if (gameId && onlineMode && screen === 'game') {
+          const gRes = await apiCall(apiUrl, { action: 'getGame', gameId });
+          if (gRes.ok && gRes.game && gRes.game.stateJson && String(gRes.game.updatedAt) !== lastRemoteUpdateRef.current) {
+            const g = gRes.game;
+            if (Number(g.currentPlayer) === myIndex || lastRemoteUpdateRef.current === '') {
+              lastRemoteUpdateRef.current = String(g.updatedAt);
+              applyRemoteState(g);
+            }
+          }
+        }
+      } catch {}
+    }
+
+    poll();
+    const id = setInterval(poll, 3500);
+    return () => { cancelled = true; clearInterval(id); };
+  }, [user, apiUrl, gameId, opponent, chatTarget, activeTab, modalOpen, modalMinimized, screen, onlineMode, myIndex]);
+
+  function applyRemoteState(g) {
+    try {
+      const state = JSON.parse(g.stateJson);
+      const gr = gameRef.current;
+      if (Array.isArray(state.balls) && gr.width > 0) {
+        gr.balls = state.balls.map(b => ({
+          ...b,
+          x: b.rx * gr.width,
+          y: b.ry * gr.height,
+          vx: 0, vy: 0
+        }));
+      }
+      const nextScores = [Number(g.score1) || 0, Number(g.score2) || 0];
+      scoresRef.current = nextScores;
+      setScores(nextScores);
+      const cp = Number(g.currentPlayer) || 0;
+      gr.currentPlayer = cp;
+      currentPlayerRef.current = cp;
+      setCurrentPlayer(cp);
+      const remaining = gr.balls.filter(b => !b.isCue && !b.potted).length;
+      if ((g.status === 'finished' || remaining === 0) && phaseRef.current !== 'gameover') {
+        gr.shooting = false;
+        setPhaseBoth('gameover');
+        showGameOverModal(nextScores);
+      } else {
+        setHint(cp === myIndex ? '🎯 C’est votre tour !' : `⏳ Tour de ${opponent}...`);
+      }
+    } catch {}
+  }
+
+  function showGameOverModal(finalScores) {
+    const s = finalScores || scoresRef.current;
+    const p1 = onlineMode ? (myIndex === 0 ? user.login : opponent) : 'Joueur 1';
+    const p2 = onlineMode ? (myIndex === 1 ? user.login : opponent) : 'Joueur 2';
+    const tie = s[0] === s[1];
+    let title = tie ? '🤝 Égalité!' : (s[0] > s[1] ? `🏆 ${p1} gagne!` : `🏆 ${p2} gagne!`);
+    let icon = tie ? 'info' : 'success';
+    if (onlineMode && !tie) {
+      const iWon = (myIndex === 0 && s[0] > s[1]) || (myIndex === 1 && s[1] > s[0]);
+      title = iWon ? '🏆 Vous avez gagné !' : '😞 Vous avez perdu !';
+      icon = iWon ? 'success' : 'error';
+    }
+    playSound(icon === 'error' ? 'alert' : 'accepted');
+    Swal.fire({
+      title,
+      html: `<div class="text-center"><b>${p1}:</b> ${s[0]} pts<br><b>${p2}:</b> ${s[1]} pts</div>`,
+      icon,
+      allowOutsideClick: false,
+      confirmButtonText: 'Retour',
+      confirmButtonColor: '#ffd700'
+    }).then(() => {
+      setGameId('');
+      setOnlineMode(false);
+      setOpponent('');
+      setPaused(false);
+      setChatWidgetOpen(false);
+      initializedRef.current = false;
+      setScreen('start');
+    });
+  }
+
+  async function pushGameState(nextPlayer, nextScores, status = 'active') {
+    if (!onlineMode || !gameId || !apiUrl) return;
+    const gr = gameRef.current;
+    const serialized = {
+      balls: gr.balls.map(b => ({
+        rx: b.x / gr.width,
+        ry: b.y / gr.height,
+        color: b.color,
+        isCue: b.isCue,
+        potted: b.potted,
+        radius: b.radius,
+        number: b.number
+      }))
+    };
+    try {
+      await apiCall(apiUrl, {
+        action: 'syncGame',
+        gameId,
+        currentPlayer: nextPlayer,
+        score1: nextScores[0],
+        score2: nextScores[1],
+        stateJson: JSON.stringify(serialized),
+        status
+      });
+    } catch {}
+  }
+
+  function startOnlineGame(newGameId, player1, player2, myIdx) {
+    setOnlineMode(true);
+    setGameId(newGameId);
+    setOpponent(myIdx === 0 ? player2 : player1);
+    setMyIndex(myIdx);
+    setChatTarget(myIdx === 0 ? player2 : player1);
+    setPaused(false);
+    setScores([0, 0]);
+    setCurrentPlayer(0);
+    setPowerPct(60);
+    setAimDeg(0);
+    aimAngleRef.current = 0;
+    powerPctRef.current = 60;
+    scoresRef.current = [0, 0];
+    currentPlayerRef.current = 0;
+    gameRef.current.currentPlayer = 0;
+    initializedRef.current = false;
+    gameRef.current.width = 0;
+    gameRef.current.height = 0;
+    lastRemoteUpdateRef.current = '';
+    setScreen('game');
+    setModalOpen(false);
+    setModalMinimized(false);
+    setChatWidgetOpen(true);
+    setHint(myIdx === 0 ? '🎯 C’est votre tour !' : `⏳ Tour de ${myIdx === 0 ? player2 : player1}...`);
+  }
+
+  function startLocalGame() {
+    setOnlineMode(false);
+    setGameId('');
+    setOpponent('');
+    setMyIndex(0);
+    setPaused(false);
+    setScores([0, 0]);
+    setCurrentPlayer(0);
+    setPowerPct(60);
+    setAimDeg(0);
+    aimAngleRef.current = 0;
+    powerPctRef.current = 60;
+    scoresRef.current = [0, 0];
+    currentPlayerRef.current = 0;
+    gameRef.current.currentPlayer = 0;
+    initializedRef.current = false;
+    gameRef.current.width = 0;
+    gameRef.current.height = 0;
+    setScreen('game');
+    setHint('🎯 Joueur 1 — Règle Viser & Puissance puis Frappe');
+  }
+
+  async function sendInviteTo(targetLogin) {
+    if (!user || !targetLogin) return;
+    const res = await apiCall(apiUrl, { action: 'sendInvite', from: user.login, to: targetLogin });
+    if (res.ok) {
+      playSound('msg'); Swal.fire({ icon: 'success', title: 'Invitation envoyée !', text: `En attente de la réponse de ${targetLogin}.`, timer: 2200, showConfirmButton: false });
+      setChatTarget(targetLogin);
+      setActiveTab('chat');
+    } else {
+      Swal.fire('Erreur', res.error || 'Échec de l’invitation.', 'error');
+    }
+  }
+
+  async function respondToInvite(inviteId, decision) {
+    const res = await apiCall(apiUrl, { action: 'respondInvite', inviteId, decision });
+    if (res.ok) {
+      if (decision === 'accepted' && res.gameId) {
+        Toast.fire({ icon: 'success', title: 'Partie acceptée !' });
+        startOnlineGame(res.gameId, res.player1, res.player2, 1);
+      } else {
+        Toast.fire({ icon: 'info', title: 'Invitation refusée' });
+      }
+    }
+  }
+
+  async function handleSendChat(e) {
+    e.preventDefault();
+    const target = chatTarget || opponent;
+    if (!chatText.trim() || !target || !user) return;
+    const msgText = chatText.trim();
+    setChatText('');
+    const tempId = 'temp_' + Date.now();
+    setChatMessages(prev => [...prev, { id: tempId, from: user.login, to: target, message: msgText, createdAt: new Date().toISOString() }]);
+    try {
+      const sRes = await apiCall(apiUrl, {
+        action: 'sendChat',
+        from: user.login,
+        to: target,
+        gameId: gameId || '',
+        message: msgText
+      });
+      if (!sRes.ok) {
+        Swal.fire('Erreur', sRes.error || 'Message non envoyé.', 'error');
+        setChatMessages(prev => prev.filter(m => m.id !== tempId));
+        return;
+      }
+      playSound('msg');
+      const cRes = await apiCall(apiUrl, { action: 'getChat', user1: user.login, user2: target, gameId: '' });
+      if (cRes.ok) {
+        (cRes.messages || []).forEach(m => seenMsgIdsRef.current.add(m.id));
+        setChatMessages(cRes.messages || []);
+      }
+    } catch (err) {
+      Swal.fire('Erreur réseau', 'Impossible d’envoyer le message.', 'error');
+      setChatMessages(prev => prev.filter(m => m.id !== tempId));
+    }
+  }
+
+  async function sendGameAlert(type) {
+    if (!opponent || !user) {
+      Toast.fire({ icon: 'warning', title: 'Aucun adversaire en ligne' });
+      return;
+    }
+    const msgMap = {
+      pause: `${user.login} a mis la partie en pause.`,
+      resume: `${user.login} a repris la partie.`,
+      turn: `C'est votre tour, ${opponent} !`
+    };
+    await apiCall(apiUrl, {
+      action: 'sendAlert',
+      from: user.login,
+      to: opponent,
+      gameId: gameId || '',
+      type,
+      message: msgMap[type] || 'Alerte'
+    });
+    if (type === 'pause') setPaused(true);
+    if (type === 'resume') setPaused(false);
+    playSound('msg'); Swal.fire({ icon: 'success', title: 'Alerte envoyée !', text: `Envoyée à ${opponent}.`, timer: 1800, showConfirmButton: false });
+  }
+
+  // Canvas & Physics (dimensions conservées à 100%)
+  function setupCanvas() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gameRef.current.width = rect.width;
+    gameRef.current.height = rect.height;
+    gameRef.current.dpr = dpr;
+  }
+
+  function setupBalls() {
+    const g = gameRef.current;
+    const W = g.width, H = g.height;
+    const ballR = Math.max(9, Math.min(W, H) * 0.035);
+    const pR = ballR * 1.6, off = pR * 0.7;
+    g.pockets = [
+      { x: off, y: off, r: pR }, { x: W/2, y: off, r: pR }, { x: W-off, y: off, r: pR },
+      { x: off, y: H-off, r: pR }, { x: W/2, y: H-off, r: pR }, { x: W-off, y: H-off, r: pR },
+    ];
+    const balls = [{ x: W * 0.22, y: H * 0.5, vx: 0, vy: 0, color: '#ffffff', isCue: true, potted: false, radius: ballR, number: 0 }];
+    const spacing = ballR * 2.15, dx = spacing * 0.866, dy = spacing;
+    const startX = W * 0.68, startY = H * 0.5;
+    let idx = 0;
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col <= row; col++) {
+        balls.push({
+          x: startX + row * dx, y: startY + (col - row / 2) * dy,
+          vx: 0, vy: 0, color: BALL_COLORS[idx], isCue: false, potted: false, radius: ballR, number: idx + 1
+        });
+        idx++;
+      }
+    }
+    g.balls = balls;
+    g.shooting = false;
+    g.shotStats = { ballsPotted: 0, cuePotted: false };
+    aimAngleRef.current = 0;
+    setAimDeg(0);
+  }
+
+  useLayoutEffect(() => {
+    if (screen !== 'game' || initializedRef.current) return;
+    const id = requestAnimationFrame(() => {
+      setupCanvas();
+      setupBalls();
+      setPhaseBoth('aiming');
+      initializedRef.current = true;
+    });
+    return () => cancelAnimationFrame(id);
+  }, [screen]);
+
+  useEffect(() => {
+    if (screen !== 'game') return;
+    function onResize() {
+      if (!initializedRef.current) return;
+      const oldW = gameRef.current.width, oldH = gameRef.current.height;
+      if (oldW === 0) return;
+      const oldBalls = gameRef.current.balls.map(b => ({...b, rx: b.x / oldW, ry: b.y / oldH}));
+      setupCanvas();
+      const W = gameRef.current.width, H = gameRef.current.height;
+      const ballR = Math.max(9, Math.min(W, H) * 0.035);
+      const pR = ballR * 1.6, off = pR * 0.7;
+      gameRef.current.pockets = [
+        { x: off, y: off, r: pR }, { x: W/2, y: off, r: pR }, { x: W-off, y: off, r: pR },
+        { x: off, y: H-off, r: pR }, { x: W/2, y: H-off, r: pR }, { x: W-off, y: H-off, r: pR },
+      ];
+      gameRef.current.balls = oldBalls.map(b => ({...b, x: b.rx * W, y: b.ry * H, radius: ballR}));
+    }
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [screen]);
+
+  function updatePhysics() {
+    const g = gameRef.current;
+    const W = g.width, H = g.height;
+    const balls = g.balls;
+    for (const b of balls) {
+      if (b.potted) continue;
+      b.x += b.vx; b.y += b.vy; b.vx *= FRICTION; b.vy *= FRICTION;
+      if (Math.abs(b.vx) < MIN_SPEED) b.vx = 0;
+      if (Math.abs(b.vy) < MIN_SPEED) b.vy = 0;
+      let potted = false;
+      for (const p of g.pockets) {
+        if (Math.hypot(b.x - p.x, b.y - p.y) < p.r * 0.85) {
+          b.potted = true; b.vx = 0; b.vy = 0; potted = true;
+          if (b.isCue) g.shotStats.cuePotted = true; else g.shotStats.ballsPotted++;
+          break;
+        }
+      }
+      if (potted) continue;
+      if (b.x - b.radius < BORDER) { b.x = BORDER + b.radius; b.vx *= -WALL_BOUNCE; }
+      if (b.x + b.radius > W - BORDER) { b.x = W - BORDER - b.radius; b.vx *= -WALL_BOUNCE; }
+      if (b.y - b.radius < BORDER) { b.y = BORDER + b.radius; b.vy *= -WALL_BOUNCE; }
+      if (b.y + b.radius > H - BORDER) { b.y = H - BORDER - b.radius; b.vy *= -WALL_BOUNCE; }
+    }
+    for (let i = 0; i < balls.length; i++) {
+      for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], b = balls[j];
+        if (a.potted || b.potted) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy), minDist = a.radius + b.radius;
+        if (dist < minDist && dist > 0.01) {
+          const nx = dx / dist, ny = dy / dist, overlap = minDist - dist;
+          a.x -= nx * overlap / 2; a.y -= ny * overlap / 2;
+          b.x += nx * overlap / 2; b.y += ny * overlap / 2;
+          const dvn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (dvn > 0) continue;
+          a.vx += dvn * nx; a.vy += dvn * ny; b.vx -= dvn * nx; b.vy -= dvn * ny;
+        }
+      }
+    }
+  }
+
+  function allStopped() {
+    return gameRef.current.balls.every(b => b.potted || (Math.abs(b.vx) < MIN_SPEED && Math.abs(b.vy) < MIN_SPEED));
+  }
+
+  function endShot() {
+    const g = gameRef.current;
+    const stats = g.shotStats;
+    const player = g.currentPlayer;
+    const newScores = [...scoresRef.current];
+    newScores[player] += stats.ballsPotted;
+    if (stats.cuePotted) newScores[player] = Math.max(0, newScores[player] - 1);
+    scoresRef.current = newScores;
+    setScores(newScores);
+
+    if (stats.ballsPotted > 0 && !stats.cuePotted) Toast.fire({ icon: 'success', title: `+${stats.ballsPotted} pt${stats.ballsPotted > 1 ? 's' : ''}` });
+    if (stats.cuePotted) Toast.fire({ icon: 'error', title: 'Faux! -1 pt' });
+
+    const switchTurn = stats.cuePotted || stats.ballsPotted === 0;
+    let nextPlayer = player;
+    if (switchTurn) {
+      nextPlayer = 1 - player;
+      g.currentPlayer = nextPlayer;
+      currentPlayerRef.current = nextPlayer;
+      setCurrentPlayer(nextPlayer);
+    }
+
+    if (stats.cuePotted) {
+      const cue = g.balls.find(b => b.isCue);
+      cue.potted = false; cue.vx = 0; cue.vy = 0;
+      let x = g.width * 0.22, y = g.height * 0.5;
+      for (let att = 0; att < 30; att++) {
+        let ok = true;
+        for (const b of g.balls) {
+          if (b === cue || b.potted) continue;
+          if (Math.hypot(b.x - x, b.y - y) < b.radius + cue.radius + 6) { ok = false; break; }
+        }
+        if (ok) break;
+        y += 25; if (y > g.height - BORDER - cue.radius) { y = g.height * 0.5; x -= 25; }
+      }
+      cue.x = x; cue.y = y;
+    }
+
+    const remaining = g.balls.filter(b => !b.isCue && !b.potted).length;
+    if (onlineMode) pushGameState(nextPlayer, newScores, remaining === 0 ? 'finished' : 'active');
+
+    if (remaining === 0) {
+      g.shooting = false;
+      setPhaseBoth('gameover');
+      setTimeout(() => {
+        showGameOverModal(scoresRef.current);
+      }, 450);
+    } else {
+      g.shooting = false;
+      g.shotStats = { ballsPotted: 0, cuePotted: false };
+      setPhaseBoth('aiming');
+      setHint(onlineMode ? (nextPlayer === myIndex ? '🎯 C’est votre tour !' : `⏳ Tour de ${opponent}...`) : `🎯 Joueur ${nextPlayer + 1} — Règle Viser & Puissance puis Frappe`);
+    }
+  }
+
+  function handleShootClick() {
+    if (phaseRef.current !== 'aiming' || paused) return;
+    if (onlineMode && currentPlayerRef.current !== myIndex) {
+      Toast.fire({ icon: 'warning', title: `Attendez le tour de ${opponent}` });
+      return;
+    }
+    const g = gameRef.current;
+    const cue = g.balls.find(b => b.isCue);
+    if (!cue || cue.potted) return;
+    const power = (powerPctRef.current / 100) * MAX_POWER;
+    cue.vx = Math.cos(aimAngleRef.current) * power;
+    cue.vy = Math.sin(aimAngleRef.current) * power;
+    g.shooting = true;
+    g.shotStats = { ballsPotted: 0, cuePotted: false };
+    setPhaseBoth('shooting');
+    setHint('⏳ Boules en mouvement...');
+  }
+
+  function lighten(hex, amt) {
+    return `rgb(${Math.min(255,parseInt(hex.slice(1,3),16)+amt)},${Math.min(255,parseInt(hex.slice(3,5),16)+amt)},${Math.min(255,parseInt(hex.slice(5,7),16)+amt)})`;
+  }
+  function darken(hex, amt) {
+    return `rgb(${Math.max(0,parseInt(hex.slice(1,3),16)-amt)},${Math.max(0,parseInt(hex.slice(3,5),16)-amt)},${Math.max(0,parseInt(hex.slice(5,7),16)-amt)})`;
+  }
+
+  function render() {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const g = gameRef.current;
+    const W = g.width, H = g.height;
+    if (!W || !H) return;
+
+    const grad = ctx.createRadialGradient(W/2, H/2, 50, W/2, H/2, Math.max(W,H));
+    grad.addColorStop(0, '#2d6e4a'); grad.addColorStop(1, '#1a472a');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = BORDER * 2; ctx.strokeRect(BORDER, BORDER, W - BORDER*2, H - BORDER*2);
+    ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 2; ctx.strokeRect(BORDER - 1, BORDER - 1, W - BORDER*2 + 2, H - BORDER*2 + 2);
+
+    for (const p of g.pockets) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#0a0a0a'; ctx.fill();
+      ctx.strokeStyle = '#3d2414'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    const cue = g.balls.find(b => b.isCue);
+    if (phaseRef.current === 'aiming' && cue && !cue.potted && (!onlineMode || currentPlayerRef.current === myIndex)) {
+      const angle = aimAngleRef.current, pct = powerPctRef.current / 100;
+      const dirX = Math.cos(angle), dirY = Math.sin(angle);
+      const powerColor = getPowerColor(powerPctRef.current);
+      let maxT = Math.max(W, H) * 2, hitBall = null;
+      const minX = BORDER + cue.radius, maxX = W - BORDER - cue.radius, minY = BORDER + cue.radius, maxY = H - BORDER - cue.radius;
+      if (dirX > 1e-6) maxT = Math.min(maxT, (maxX - cue.x) / dirX);
+      else if (dirX < -1e-6) maxT = Math.min(maxT, (minX - cue.x) / dirX);
+      if (dirY > 1e-6) maxT = Math.min(maxT, (maxY - cue.y) / dirY);
+      else if (dirY < -1e-6) maxT = Math.min(maxT, (minY - cue.y) / dirY);
+      for (const b of g.balls) {
+        if (b.potted || b.isCue) continue;
+        const ocX = b.x - cue.x, ocY = b.y - cue.y, proj = ocX * dirX + ocY * dirY;
+        if (proj <= 0) continue;
+        const distSq = (ocX * ocX + ocY * ocY) - proj * proj, sumR = cue.radius + b.radius, sumRSq = sumR * sumR;
+        if (distSq > sumRSq) continue;
+        const tHit = proj - Math.sqrt(sumRSq - distSq);
+        if (tHit >= 0 && tHit < maxT) { maxT = tHit; hitBall = b; }
+      }
+      const hitX = cue.x + dirX * maxT, hitY = cue.y + dirY * maxT;
+      ctx.save();
+      ctx.strokeStyle = powerColor; ctx.globalAlpha = 0.65 + pct * 0.3; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(cue.x, cue.y); ctx.lineTo(hitX, hitY); ctx.stroke();
+      ctx.setLineDash([]); ctx.beginPath(); ctx.arc(hitX, hitY, cue.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1.8; ctx.stroke();
+      if (hitBall) {
+        const nx = hitBall.x - hitX, ny = hitBall.y - hitY, nd = Math.hypot(nx, ny);
+        if (nd > 0.01) {
+          ctx.beginPath(); ctx.strokeStyle = '#60a5fa'; ctx.globalAlpha = 0.85; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+          ctx.moveTo(hitBall.x, hitBall.y); ctx.lineTo(hitBall.x + (nx/nd) * (36 + pct * 55), hitBall.y + (ny/nd) * (36 + pct * 55)); ctx.stroke();
+        }
+      }
+      ctx.restore();
+      const pullback = 12 + pct * 38, stickLen = 70;
+      ctx.save(); ctx.strokeStyle = '#d4a574'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cue.x - Math.cos(angle)*(cue.radius+pullback), cue.y - Math.sin(angle)*(cue.radius+pullback));
+      ctx.lineTo(cue.x - Math.cos(angle)*(cue.radius+pullback+stickLen), cue.y - Math.sin(angle)*(cue.radius+pullback+stickLen));
+      ctx.stroke();
+      ctx.strokeStyle = '#60a5fa'; ctx.beginPath();
+      ctx.moveTo(cue.x - Math.cos(angle)*(cue.radius+pullback), cue.y - Math.sin(angle)*(cue.radius+pullback));
+      ctx.lineTo(cue.x - Math.cos(angle)*(cue.radius+pullback+6), cue.y - Math.sin(angle)*(cue.radius+pullback+6));
+      ctx.stroke(); ctx.restore();
+    }
+
+    for (const b of g.balls) {
+      if (b.potted) continue;
+      ctx.beginPath(); ctx.arc(b.x + 2, b.y + 2, b.radius, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+      const bg = ctx.createRadialGradient(b.x - b.radius*0.35, b.y - b.radius*0.35, b.radius*0.1, b.x, b.y, b.radius);
+      bg.addColorStop(0, lighten(b.color, 40)); bg.addColorStop(0.6, b.color); bg.addColorStop(1, darken(b.color, 30));
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+      if (!b.isCue) {
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * 0.55, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.fillStyle = '#000'; ctx.font = `bold ${Math.floor(b.radius * 0.75)}px sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(b.number), b.x, b.y + 1);
+      } else {
+        ctx.beginPath(); ctx.arc(b.x - b.radius*0.35, b.y - b.radius*0.35, b.radius*0.25, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill();
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (screen !== 'game') return;
+    let running = true;
+    function loop() {
+      if (!running) return;
+      if (gameRef.current.shooting) {
+        updatePhysics();
+        if (allStopped()) endShot();
+      }
+      render();
+      rafRef.current = requestAnimationFrame(loop);
+    }
+    rafRef.current = requestAnimationFrame(loop);
+    return () => { running = false; if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+  }, [screen]);
+
+  function getCoords(e) {
+    const rect = canvasRef.current.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+  }
+  function updateAimFromEvent(e) {
+    const cue = gameRef.current.balls.find(b => b.isCue);
+    if (!cue || cue.potted) return;
+    const c = getCoords(e), dx = c.x - cue.x, dy = c.y - cue.y;
+    if (Math.hypot(dx, dy) > 4) {
+      const rad = Math.atan2(dy, dx);
+      aimAngleRef.current = rad;
+      setAimDeg(normDeg((rad * 180) / Math.PI));
+    }
+  }
+  function onPointerDown(e) {
+    if (phaseRef.current !== 'aiming' || paused) return;
+    if (onlineMode && currentPlayerRef.current !== myIndex) return;
+    e.preventDefault(); aimingRef.current = true; updateAimFromEvent(e);
+  }
+  function onPointerMove(e) { if (!aimingRef.current || phaseRef.current !== 'aiming') return; e.preventDefault(); updateAimFromEvent(e); }
+  function onPointerUp() { aimingRef.current = false; }
+
+  const openHub = (tab = 'users') => { setActiveTab(tab); setModalOpen(true); setModalMinimized(false); setUnreadCount(0); };
+  const openChatWith = (targetLogin) => {
+    setChatTarget(targetLogin);
+    setActiveTab('chat');
+    setModalOpen(true);
+    setModalMinimized(false);
+    setUnreadCount(0);
+  };
+
+  const powerSliderBg = `linear-gradient(to right, ${getPowerColor(powerPct)} 0%, ${getPowerColor(powerPct)} ${powerPct}%, rgba(255,255,255,0.18) ${powerPct}%, rgba(255,255,255,0.18) 100%)`;
+  const aimPct = (aimDeg / 360) * 100;
+  const aimSliderBg = `linear-gradient(to right, #60a5fa 0%, #60a5fa ${aimPct}%, rgba(255,255,255,0.18) ${aimPct}%, rgba(255,255,255,0.18) 100%)`;
+
+  const p1Name = onlineMode ? (myIndex === 0 ? user.login : opponent) : (user ? user.login : 'Joueur 1');
+  const p2Name = onlineMode ? (myIndex === 1 ? user.login : opponent) : 'Joueur 2';
+
+  const renderOnlineModal = () => {
+    if (!modalOpen) return null;
+    if (modalMinimized) {
+      return (
+        <div className="minimized-bar" onClick={() => setModalMinimized(false)}>
+          <i className="fas fa-users" style={{color:'#ffd700'}}></i>
+          <span>Salon & Chat</span>
+          {unreadCount > 0 && <span className="badge bg-danger rounded-pill">{unreadCount}</span>}
+          <i className="fas fa-expand-alt" style={{color:'#4ade80'}}></i>
+        </div>
+      );
+    }
+    return (
+      <div className="online-modal-backdrop">
+        <div className="online-modal-header">
+          <div style={{fontWeight:800,color:'#ffd700',fontSize:'1rem'}}>
+            <i className="fas fa-globe me-2"></i>Salon Online ({user?.login})
+          </div>
+          <div style={{display:'flex',gap:8}}>
+            <button className="btn btn-sm btn-outline-warning" onClick={() => setModalMinimized(true)} title="Réduire">
+              <i className="fas fa-compress-alt me-1"></i>Réduire
+            </button>
+            <button className="btn btn-sm btn-outline-light" onClick={() => setModalOpen(false)} title="Fermer">
+              <i className="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+
+        <div className="online-modal-body">
+          <div className="tab-bar">
+            <button className={`tab-btn ${activeTab === 'users' ? 'active' : ''}`} onClick={() => setActiveTab('users')}>
+              <i className="fas fa-users me-1"></i>En ligne ({onlineUsers.length})
+            </button>
+            <button className={`tab-btn ${activeTab === 'chat' ? 'active' : ''}`} onClick={() => setActiveTab('chat')}>
+              <i className="fas fa-comments me-1"></i>Chat
+            </button>
+            <button className={`tab-btn ${activeTab === 'invites' ? 'active' : ''}`} onClick={() => setActiveTab('invites')}>
+              <i className="fas fa-envelope me-1"></i>Invitations ({invites.filter(i => i.status === 'pending' && String(i.to) === user.login).length})
+            </button>
+            <button className={`tab-btn ${activeTab === 'alerts' ? 'active' : ''}`} onClick={() => setActiveTab('alerts')}>
+              <i className="fas fa-bell me-1"></i>Alertes
+            </button>
+          </div>
+
+          {activeTab === 'users' && (
+            <div style={{display:'flex',flexDirection:'column',gap:8}}>
+              {onlineUsers.length === 0 && (
+                <div className="text-center text-secondary py-4">Aucun autre utilisateur en ligne pour le moment.</div>
+              )}
+              {onlineUsers.map(u => (
+                <div className="user-row clickable" key={u.login} onClick={() => openChatWith(u.login)}>
+                  <div>
+                    <span className={`status-dot ${u.status}`}></span>
+                    <b>{u.login}</b>
+                    <div style={{fontSize:'.72rem',color:'#9ca3af'}}>{u.status === 'playing' ? 'En partie' : 'Disponible'}</div>
+                  </div>
+                  <div style={{display:'flex',gap:6}} onClick={e => e.stopPropagation()}>
+                    <button className="btn btn-sm btn-outline-info" onClick={() => openChatWith(u.login)}>
+                      <i className="fas fa-comment"></i>
+                    </button>
+                    <button className="btn btn-sm btn-warning fw-bold" onClick={() => sendInviteTo(u.login)}>
+                      <i className="fas fa-gamepad me-1"></i>Inviter
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'chat' && (
+            <div style={{display:'flex',flexDirection:'column',gap:10,flex:1,minHeight:0}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,flexWrap:'wrap'}}>
+                <div style={{display:'flex',alignItems:'center',gap:6,fontSize:'.86rem',flex:1,minWidth:180}}>
+                  <span>Avec :</span>
+                  <select
+                    className="form-select form-select-sm bg-dark text-warning border-warning fw-bold"
+                    style={{maxWidth:180}}
+                    value={chatTarget || opponent || ''}
+                    onChange={e => { setChatTarget(e.target.value); setChatMessages([]); }}
+                  >
+                    <option value="">-- Choisir --</option>
+                    {[...new Set([opponent, ...onlineUsers.map(u => u.login)].filter(Boolean))].map(name => (
+                      <option key={name} value={name}>{name}</option>
+                    ))}
+                  </select>
+                </div>
+                {(chatTarget || opponent) && !gameId && (
+                  <button className="btn btn-sm btn-warning fw-bold" onClick={() => sendInviteTo(chatTarget || opponent)}>
+                    <i className="fas fa-gamepad me-1"></i>Inviter à jouer
+                  </button>
+                )}
+              </div>
+              <div className="chat-box">
+                {chatMessages.length === 0 && <div className="text-secondary text-center small my-auto">Aucun message.</div>}
+                {chatMessages.map(m => (
+                  <div key={m.id} className={`chat-msg ${String(m.from) === user.login ? 'me' : 'them'}`}>
+                    <div style={{fontSize:'.68rem',opacity:.75,marginBottom:2}}>{m.from}</div>
+                    <div>{m.message}</div>
+                  </div>
+                ))}
+                <div ref={chatEndRef}></div>
+              </div>
+              <form className="chat-input-row" onSubmit={handleSendChat}>
+                <input
+                  value={chatText}
+                  onChange={e => setChatText(e.target.value)}
+                  placeholder="Écrire un message..."
+                  disabled={!chatTarget && !opponent}
+                />
+                <button className="btn btn-success fw-bold" type="submit" disabled={!chatTarget && !opponent}>
+                  <i className="fas fa-paper-plane"></i>
+                </button>
+              </form>
+            </div>
+          )}
+
+          {activeTab === 'invites' && (
+            <div style={{display:'flex',flexDirection:'column',gap:8}}>
+              {invites.length === 0 && <div className="text-secondary text-center py-4">Aucune invitation.</div>}
+              {[...invites].reverse().map(inv => {
+                const isForMe = String(inv.to) === user.login;
+                return (
+                  <div className="user-row" key={inv.id}>
+                    <div>
+                      <div style={{fontSize:'.88rem'}}>
+                        {isForMe ? <><b>{inv.from}</b> vous invite à jouer</> : <>Envoyée à <b>{inv.to}</b></>}
+                      </div>
+                      <div style={{fontSize:'.72rem',color:'#ffd700'}}>Statut : {inv.status}</div>
+                    </div>
+                    {isForMe && inv.status === 'pending' && (
+                      <div style={{display:'flex',gap:6}}>
+                        <button className="btn btn-sm btn-success fw-bold" onClick={() => respondToInvite(inv.id, 'accepted')}>Accepter</button>
+                        <button className="btn btn-sm btn-danger" onClick={() => respondToInvite(inv.id, 'declined')}>Refuser</button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === 'alerts' && (
+            <div style={{display:'flex',flexDirection:'column',gap:10}}>
+              <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+                <button className="btn btn-warning fw-bold flex-fill" onClick={() => sendGameAlert(paused ? 'resume' : 'pause')}>
+                  <i className={`fas ${paused ? 'fa-play' : 'fa-pause'} me-1`}></i>
+                  {paused ? 'Reprendre la partie' : 'Mettre en pause'}
+                </button>
+                <button className="btn btn-info fw-bold flex-fill" onClick={() => sendGameAlert('turn')}>
+                  <i className="fas fa-clock me-1"></i>C’est votre tour !
+                </button>
+              </div>
+              <div style={{fontSize:'.82rem',color:'#9ca3af',marginTop:6}}>Historique des alertes reçues :</div>
+              {alertsLog.length === 0 && <div className="text-secondary small">Aucune alerte reçue.</div>}
+              {alertsLog.map((a, idx) => (
+                <div className="user-row" key={a.id || idx}>
+                  <div style={{fontSize:'.84rem'}}><b>{a.from}:</b> {a.message}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <DevFooter />
+      </div>
+    );
+  };
+
+  if (screen === 'start') {
+    return (
+      <div className="start-screen">
+        <h1>🎱 Billard Online</h1>
+        <p style={{fontSize:'.92rem',opacity:.9}}>Multijoueur en ligne</p>
+
+        {!user ? (
+          <form className="auth-card" onSubmit={handleAuth}>
+            <div style={{fontSize:'.78rem',color:'#ffd700',fontWeight:700,marginTop:4}}>
+              <i className="fas fa-user me-1"></i>{authMode === 'login' ? 'Connexion' : 'Créer un compte'}
+            </div>
+            <input
+              type="text"
+              placeholder="Login / Pseudo"
+              value={loginInput}
+              onChange={e => setLoginInput(e.target.value)}
+              required
+            />
+            <input
+              type="password"
+              placeholder="Mot de passe"
+              value={passInput}
+              onChange={e => setPassInput(e.target.value)}
+              required
+            />
+            <button className="btn-play w-100 mt-2" type="submit" disabled={authLoading}>
+              {authLoading ? 'Chargement...' : (authMode === 'login' ? 'Se connecter' : 'S’inscrire')}
+            </button>
+            <button
+              type="button"
+              className="btn-secondary-outline w-100"
+              onClick={() => setAuthMode(authMode === 'login' ? 'register' : 'login')}
+            >
+              {authMode === 'login' ? 'Pas de compte ? S’inscrire' : 'Déjà un compte ? Se connecter'}
+            </button>
+            <button type="button" className="btn btn-sm btn-link text-light mt-1" onClick={startLocalGame}>
+              Jouer en local (2 joueurs sur même écran)
+            </button>
+          </form>
+        ) : (
+          <div className="online-list-card">
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}}>
+              <div style={{fontSize:'.95rem'}}>
+                <i className="fas fa-circle me-1" style={{color:'#4ade80',fontSize:'.6rem'}}></i>
+                <b style={{color:'#ffd700'}}>{user.login}</b>
+              </div>
+              <button className="btn btn-sm btn-outline-danger py-0 px-2" onClick={handleLogout} title="Déconnexion">
+                <i className="fas fa-sign-out-alt me-1"></i>Déconnexion
+              </button>
+            </div>
+
+            <div style={{fontSize:'.8rem',color:'#d1d5db',fontWeight:700}}>
+              <i className="fas fa-users me-1 text-warning"></i>Joueurs connectés ({onlineUsers.length})
+              <span style={{fontWeight:400,opacity:.75,fontSize:'.72rem',marginLeft:6}}>— cliquez pour discuter</span>
+            </div>
+
+            <div className="online-list-scroll">
+              {onlineUsers.length === 0 && (
+                <div className="text-center text-secondary py-3 small">
+                  Aucun autre joueur en ligne pour le moment...
+                </div>
+              )}
+              {onlineUsers.map(u => (
+                <div className="user-row clickable" key={u.login} onClick={() => openChatWith(u.login)}>
+                  <div>
+                    <span className={`status-dot ${u.status}`}></span>
+                    <b>{u.login}</b>
+                    <div style={{fontSize:'.72rem',color:'#9ca3af'}}>{u.status === 'playing' ? 'En partie' : 'Disponible'}</div>
+                  </div>
+                  <div style={{display:'flex',gap:6}} onClick={e => e.stopPropagation()}>
+                    <button className="btn btn-sm btn-outline-info" onClick={() => openChatWith(u.login)} title="Discuter">
+                      <i className="fas fa-comment"></i>
+                    </button>
+                    <button className="btn btn-sm btn-warning fw-bold" onClick={() => sendInviteTo(u.login)} title="Inviter à jouer">
+                      <i className="fas fa-gamepad me-1"></i>Inviter
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{display:'flex',gap:8,marginTop:2}}>
+              <button className="btn btn-sm btn-outline-warning flex-fill" onClick={() => openHub('invites')}>
+                <i className="fas fa-envelope me-1"></i>Invitations ({invites.filter(i => i.status === 'pending' && String(i.to) === user.login).length})
+              </button>
+              <button className="btn btn-sm btn-outline-light flex-fill" onClick={startLocalGame}>
+                <i className="fas fa-play me-1"></i>Partie locale
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div style={{position:'fixed',bottom:0,left:0,right:0,zIndex:10}}><DevFooter /></div>
+        {renderOnlineModal()}
+      </div>
+    );
+  }
+
+  return (
+    <div className="game-screen">
+      <div className="scoreboard">
+        <div className={`player ${currentPlayer === 0 && phase !== 'gameover' ? 'active' : ''}`}>
+          <i className="fas fa-user" style={{color:'#4ade80'}}></i>
+          <div>
+            <div className="name">{p1Name}</div>
+            <div className="score">{scores[0]}</div>
+          </div>
+        </div>
+
+        <div style={{display:'flex',alignItems:'center',gap:6,flexShrink:0}}>
+          <button className="btn-hub" onClick={() => openHub('users')} title="Salon">
+            <i className="fas fa-users"></i>
+            <span className="d-none d-sm-inline">Salon</span>
+          </button>
+          {user && (
+            <button
+              className="btn-hub"
+              style={{borderColor:'#4ade80',color:'#4ade80',background:'rgba(74,222,128,.12)'}}
+              onClick={() => { setChatWidgetOpen(v => !v); setUnreadCount(0); }}
+              title="Chat"
+            >
+              <i className="fas fa-comments"></i>
+              <span className="d-none d-sm-inline">Chat</span>
+              {unreadCount > 0 && <span className="badge-dot">{unreadCount}</span>}
+            </button>
+          )}
+          <button className="btn-hub" style={{borderColor:'#f87171',color:'#f87171',background:'rgba(248,113,113,.12)'}} onClick={handleForfeitGame} title="Terminer la partie (Déclaré perdu)">
+            <i className="fas fa-flag"></i>
+            <span className="d-none d-md-inline">Terminer</span>
+          </button>
+          {user && (
+            <button className="btn-hub" style={{borderColor:'#9ca3af',color:'#e5e7eb',background:'rgba(156,163,175,.12)'}} onClick={handleLogout} title="Déconnecter">
+              <i className="fas fa-sign-out-alt"></i>
+            </button>
+          )}
+        </div>
+
+        <div className={`player ${currentPlayer === 1 && phase !== 'gameover' ? 'active' : ''}`}>
+          <div style={{textAlign:'right'}}>
+            <div className="name">{p2Name}</div>
+            <div className="score">{scores[1]}</div>
+          </div>
+          <i className="fas fa-user" style={{color:'#60a5fa'}}></i>
+        </div>
+      </div>
+
+      <div className="canvas-wrapper">
+        <canvas
+          ref={canvasRef}
+          onMouseDown={onPointerDown}
+          onMouseMove={onPointerMove}
+          onMouseUp={onPointerUp}
+          onMouseLeave={onPointerUp}
+          onTouchStart={onPointerDown}
+          onTouchMove={onPointerMove}
+          onTouchEnd={onPointerUp}
+          onTouchCancel={onPointerUp}
+        />
+      </div>
+
+      <div className="controls-footer">
+        <div className="hint-line">
+          {paused ? '⏸️ Partie en pause' : hint}
+        </div>
+        <div className="controls-row">
+          <div className="sliders-col">
+            <div className="bar-control">
+              <span className="bar-label aim-label">
+                <i className="fas fa-compass"></i>
+                <span className="d-none d-sm-inline">Viser</span>
+              </span>
+              <input
+                type="range" min="0" max="360" value={aimDeg}
+                disabled={phase !== 'aiming' || paused || (onlineMode && currentPlayer !== myIndex)}
+                onChange={(e) => { const d = Number(e.target.value); setAimDeg(d); aimAngleRef.current = (d * Math.PI) / 180; }}
+                className="bar-slider aim-slider"
+                style={{ background: aimSliderBg }}
+              />
+              <span className="bar-value" style={{ color: '#60a5fa' }}>{aimDeg}°</span>
+            </div>
+
+            <div className="bar-control">
+              <span className="bar-label">
+                <i className="fas fa-bolt"></i>
+                <span className="d-none d-sm-inline">Puissance</span>
+              </span>
+              <input
+                type="range" min="5" max="100" value={powerPct}
+                disabled={phase !== 'aiming' || paused || (onlineMode && currentPlayer !== myIndex)}
+                onChange={(e) => setPowerPct(Number(e.target.value))}
+                className="bar-slider"
+                style={{ background: powerSliderBg }}
+              />
+              <span className="bar-value" style={{ color: getPowerColor(powerPct) }}>{powerPct}%</span>
+            </div>
+          </div>
+
+          <button
+            className="btn-shoot"
+            onClick={handleShootClick}
+            disabled={phase !== 'aiming' || paused || (onlineMode && currentPlayer !== myIndex)}
+          >
+            <i className="fas fa-crosshairs"></i>
+            <span>Frapper</span>
+          </button>
+        </div>
+      </div>
+
+        {user && chatWidgetOpen && (
+          <div className="floating-chat-widget">
+            <div className="fcw-header">
+              <div style={{display:'flex',alignItems:'center',gap:6,minWidth:0}}>
+                <i className="fas fa-comments"></i>
+                <span style={{whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
+                  {chatTarget || opponent || 'Chat'}
+                </span>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:5}}>
+                {opponent && (
+                  <>
+                    <button
+                      className="btn btn-sm btn-outline-warning py-0 px-1"
+                      style={{fontSize:'.7rem'}}
+                      onClick={() => sendGameAlert(paused ? 'resume' : 'pause')}
+                      title={paused ? 'Reprendre' : 'Pause'}
+                    >
+                      <i className={`fas ${paused ? 'fa-play' : 'fa-pause'}`}></i>
+                    </button>
+                    <button
+                      className="btn btn-sm btn-outline-info py-0 px-1"
+                      style={{fontSize:'.7rem'}}
+                      onClick={() => sendGameAlert('turn')}
+                      title="C'est votre tour"
+                    >
+                      <i className="fas fa-clock"></i>
+                    </button>
+                  </>
+                )}
+                <button
+                  className="btn btn-sm btn-outline-light py-0 px-1"
+                  style={{fontSize:'.7rem'}}
+                  onClick={() => setChatWidgetOpen(false)}
+                  title="Réduire"
+                >
+                  <i className="fas fa-minus"></i>
+                </button>
+              </div>
+            </div>
+            <div className="fcw-body">
+              {chatMessages.length === 0 && (
+                <div className="text-secondary text-center small my-auto">Aucun message.</div>
+              )}
+              {chatMessages.map(m => (
+                <div key={m.id} className={`chat-msg ${String(m.from) === user.login ? 'me' : 'them'}`}>
+                  <div style={{fontSize:'.66rem',opacity:.75,marginBottom:2}}>{m.from}</div>
+                  <div>{m.message}</div>
+                </div>
+              ))}
+              <div ref={chatEndRef}></div>
+            </div>
+            <form className="fcw-footer" onSubmit={handleSendChat}>
+              <input
+                value={chatText}
+                onChange={e => setChatText(e.target.value)}
+                placeholder="Message..."
+                disabled={!chatTarget && !opponent}
+              />
+              <button className="btn btn-sm btn-warning fw-bold px-2" type="submit" disabled={!chatTarget && !opponent}>
+                <i className="fas fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+      )}
+
+      <DevFooter />
+      {renderOnlineModal()}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
