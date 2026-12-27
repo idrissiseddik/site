@@ -661,7 +661,8 @@ function App() {
           const gRes = await apiCall(apiUrl, { action: 'getGame', gameId });
           if (gRes.ok && gRes.game && gRes.game.stateJson && String(gRes.game.updatedAt) !== lastRemoteUpdateRef.current) {
             const g = gRes.game;
-            if (Number(g.currentPlayer) === myIndex || lastRemoteUpdateRef.current === '') {
+            const iAmShooting = gameRef.current.shooting;
+            if (!iAmShooting && (currentPlayerRef.current !== myIndex || Number(g.currentPlayer) === myIndex || lastRemoteUpdateRef.current === '' || g.status === 'finished')) {
               lastRemoteUpdateRef.current = String(g.updatedAt);
               applyRemoteState(g);
             }
