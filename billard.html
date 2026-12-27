@@ -572,8 +572,8 @@ function App() {
             if (accepted && !gameId) {
               seenAcceptedGameIdsRef.current.add(String(accepted.gameId));
               playSound('accepted');
-              Swal.fire({ icon: 'success', title: '✅ Invitation acceptée !', text: `${accepted.to} a accepté votre invitation !`, timer: 2500, showConfirmButton: false });
               startOnlineGame(accepted.gameId, user.login, accepted.to, 0);
+              Toast.fire({ icon: 'success', title: `✅ ${accepted.to} a accepté ! La partie commence.` });
             }
           }
         }
@@ -594,7 +594,11 @@ function App() {
               Swal.fire({ icon: 'info', title: '⏱️ C’est votre tour !', text: `${alt.from} vous rappelle de jouer.`, timer: 3500, showConfirmButton: false });
             } else if (alt.type === 'invite_accepted') {
               playSound('accepted');
-              Swal.fire({ icon: 'success', title: '✅ Invitation acceptée !', text: alt.message, timer: 2500, showConfirmButton: false });
+              if (alt.gameId && !gameId && !seenAcceptedGameIdsRef.current.has(String(alt.gameId))) {
+                seenAcceptedGameIdsRef.current.add(String(alt.gameId));
+                startOnlineGame(alt.gameId, user.login, alt.from, 0);
+              }
+              Toast.fire({ icon: 'success', title: alt.message || '✅ Invitation acceptée !' });
             } else if (alt.type === 'forfeit') {
               playSound('accepted');
               setGameId('');
