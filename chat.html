@@ -576,29 +576,29 @@
       50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
     }
 
-    /* Modale Radios du Monde */
+    /* Page Overlay Radios du Monde */
     .radio-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(2px);
+      background: #0f172a;
       z-index: 1055;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
+      flex-direction: column;
+      padding: 0;
     }
     .radio-modal-card {
       width: 100%;
-      max-width: 440px;
-      max-height: min(82dvh, 620px);
+      height: 100%;
+      height: 100dvh;
+      max-width: 100%;
+      max-height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
     }
     .radio-modal-header {
       flex-shrink: 0;
@@ -1405,17 +1405,118 @@
       });
       const [currentUser, setCurrentUser] = useState(() => safeGetStorage(STORAGE_SESSION_KEY, null));
       const [messagesMap, setMessagesMap] = useState(() => safeGetStorage(STORAGE_MESSAGES_KEY, {}));
+
+      const [minimizedIds, setMinimizedIds] = useState([]);
+      const [minimizedGames, setMinimizedGames] = useState([]);
+      const [unreadMap, setUnreadMap] = useState({});
+
+      const currentUserRef = useRef(currentUser);
+      currentUserRef.current = currentUser;
+      const usersRef = useRef(users);
+      usersRef.current = users;
+      const unreadMapRef = useRef(unreadMap);
+      unreadMapRef.current = unreadMap;
+      const initializedSyncRef = useRef(false);
+
+      const activeChatPartnerIdRef = useRef(null);
+      const activeGamePartnerIdRef = useRef(null);
+      const inlineChatOpenRef = useRef(false);
+      const messagesMapRef = useRef(messagesMap);
+      messagesMapRef.current = messagesMap;
+
       useEffect(() => {
         let cancelled = false;
         const syncAll = async () => {
           const data = await apiCall({ action: "bootstrap" });
           if (cancelled || !data || !data.ok) return;
-          if (Array.isArray(data.users)) setUsers(data.users);
+          if (Array.isArray(data.users)) {
+            usersRef.current = data.users;
+            setUsers(data.users);
+          }
           if (Array.isArray(data.admins) && data.admins.length > 0) setAdmins(data.admins);
           if (data.config && Object.keys(data.config).length > 0) {
             setAppConfig((prev) => ({ ...prev, ...data.config }));
           }
           if (data.messagesMap) {
+            const prevMap = messagesMapRef.current || {};
+            const me = currentUserRef.current;
+
+            if (initializedSyncRef.current && me && me.id) {
+              Object.entries(data.messagesMap).forEach(([convKey, newList]) => {
+                if (!Array.isArray(newList) || !convKey.split("__").includes(me.id)) return;
+                const oldList = Array.isArray(prevMap[convKey]) ? prevMap[convKey] : [];
+                const oldIds = new Set(oldList.map((m) => m.id));
+                const incoming = newList.filter((m) => m && !oldIds.has(m.id) && m.senderId !== me.id);
+                if (incoming.length === 0) return;
+
+                const lastMsg = incoming[incoming.length - 1];
+                const partnerId = lastMsg.senderId;
+                const partnerName = lastMsg.senderName || (usersRef.current.find((u) => u.id === partnerId)?.name) || "Contact";
+                const hasPendingInvite = incoming.some((m) => m.type === "game_invite" && (m.status || "pending") === "pending");
+
+                if (hasPendingInvite) {
+                  startInviteLoop();
+                } else {
+                  playMessageSound();
+                }
+
+                const isChatOpenWithPartner = activeChatPartnerIdRef.current === partnerId;
+                const isGameOpenWithPartner = activeGamePartnerIdRef.current === partnerId;
+
+                if (isChatOpenWithPartner) {
+                  const listEl = document.getElementById("swalMessagesList");
+                  if (listEl) {
+                    const lastBubble = document.createElement("div");
+                    incoming.forEach((m) => {
+                      const row = document.createElement("div");
+                      row.className = "msg-row msg-other";
+                      row.innerHTML = `<div class="msg-sender-name">${escapeHtml(partnerName)}</div><div class="msg-bubble">${escapeHtml(m.text || "")}</div><div class="msg-time">${formatTime(m.createdAt || new Date().toISOString())}</div>`;
+                      listEl.appendChild(row);
+                    });
+                    listEl.scrollTop = listEl.scrollHeight;
+                  }
+                } else if (isGameOpenWithPartner && inlineChatOpenRef.current) {
+                  const inlineMsgsEl = document.getElementById("gameInlineMsgs");
+                  if (inlineMsgsEl) {
+                    incoming.forEach((m) => {
+                      const row = document.createElement("div");
+                      row.className = "msg-row msg-other";
+                      row.style.maxWidth = "92%";
+                      row.innerHTML = `<div class="msg-sender-name" style="font-size:0.65rem;">${escapeHtml(partnerName)}</div><div class="msg-bubble" style="padding:0.35rem 0.65rem;font-size:0.82rem;">${escapeHtml(m.text || "")}</div>`;
+                      inlineMsgsEl.appendChild(row);
+                    });
+                    inlineMsgsEl.scrollTop = inlineMsgsEl.scrollHeight;
+                  }
+                } else {
+                  const newCount = (unreadMapRef.current[partnerId] || 0) + incoming.length;
+                  setUnreadMap((prev) => ({ ...prev, [partnerId]: (prev[partnerId] || 0) + incoming.length }));
+                  setMinimizedIds((prev) => (prev.includes(partnerId) ? prev : [...prev, partnerId]));
+
+                  if (isGameOpenWithPartner) {
+                    const badgeEl = document.getElementById("gameChatUnreadBadge");
+                    const chatToggleBtn = document.getElementById("gameChatToggleBtn");
+                    if (badgeEl && chatToggleBtn) {
+                      badgeEl.textContent = newCount;
+                      badgeEl.classList.remove("d-none");
+                      chatToggleBtn.classList.add("has-unread");
+                    }
+                  } else if (!Swal.isVisible()) {
+                    Swal.fire({
+                      toast: true,
+                      position: "top-end",
+                      icon: hasPendingInvite ? "warning" : "info",
+                      title: hasPendingInvite ? `Invitation de ${partnerName}` : `Nouveau message de ${partnerName}`,
+                      text: lastMsg.text ? String(lastMsg.text).slice(0, 60) : "",
+                      showConfirmButton: false,
+                      timer: 3000,
+                      timerProgressBar: true
+                    });
+                  }
+                }
+              });
+            }
+
+            initializedSyncRef.current = true;
             messagesMapRef.current = data.messagesMap;
             setMessagesMap(data.messagesMap);
           }
@@ -1425,16 +1526,6 @@
         const timer = setInterval(syncAll, 5000);
         return () => { cancelled = true; clearInterval(timer); };
       }, []);
-
-      const [minimizedIds, setMinimizedIds] = useState([]);
-      const [minimizedGames, setMinimizedGames] = useState([]);
-      const [unreadMap, setUnreadMap] = useState({});
-
-      const activeChatPartnerIdRef = useRef(null);
-      const activeGamePartnerIdRef = useRef(null);
-      const inlineChatOpenRef = useRef(false);
-      const messagesMapRef = useRef(messagesMap);
-      messagesMapRef.current = messagesMap;
 
       const [authMode, setAuthMode] = useState("login");
       const [nameInput, setNameInput] = useState("");
