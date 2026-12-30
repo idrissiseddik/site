@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DarijaChat — Discussion &amp; Jeux Mobile First</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome 6 -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+  <!-- SweetAlert2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg-app: #f1f5f9;
+      --surface: #ffffff;
+      --online: #10b981;
+      --text-main: #0f172a;
+      --board-light: #f0d9b5;
+      --board-dark: #b58863;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #e0e7ff 100%);
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--surface);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (min-width: 576px) {
+      .app-shell {
+        min-height: calc(100vh - 2rem);
+        margin: 1rem auto;
+        border-radius: 24px;
+        overflow: hidden;
+      }
+    }
+
+    .brand-header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: #fff;
+      padding: 1.25rem 1rem;
+    }
+
+    .avatar-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--online);
+      border: 2px solid #fff;
+    }
+
+    .user-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 0.85rem 1rem;
+      background: #fff;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .user-card:hover { border-color: var(--primary); background: #f8fafc; }
+
+    .user-card.has-unread {
+      border-color: #f59e0b;
+      background: linear-gradient(90deg, #fffbeb 0%, #fef2f2 100%);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.18);
+    }
+
+    .unread-badge {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+    }
+
+    .minimized-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #e2e8f0;
+      padding: 0.55rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .minimized-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 0.65rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #312e81;
+      border: 1.5px solid #c7d2fe;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.25s ease;
+    }
+
+    .minimized-pill.game-pill {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    @keyframes pulseUnread {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .minimized-pill.has-unread,
+    .btn-game-chat.has-unread {
+      background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%) !important;
+      color: #ffffff !important;
+      border-color: #dc2626 !important;
+      animation: pulseUnread 1.6s infinite;
+    }
+
+    .pill-close {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      background: rgba(0, 0, 0, 0.12);
+      color: inherit;
+    }
+
+    .auth-card { border-radius: 20px; border: none; box-shadow: 0 12px 30px rgba(79, 70, 229, 0.08); }
+
+
+    /* Swal2 Modals */
+    .swal-chat-popup {
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      transition: background-color 0.25s ease;
+    }
+
+    .swal-chat-html {
+      margin: 0 !important;
+      padding: 0 !important;
+      text-align: left !important;
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+    .swal-modal-dev-footer {
+      margin-top: auto;
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.45;
+      padding: 6px 10px;
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(248, 250, 252, 0.9);
+    }
+    .swal-modal-dev-footer a {
+      color: #4f46e5;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .swal-modal-dev-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .chat-modal-header {
+      padding: 0.75rem 0.9rem;
+      background: rgba(15, 23, 42, 0.06);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .chat-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.5rem 0.7rem;
+      background: rgba(255, 255, 255, 0.85);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .tool-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .tool-btn.active { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+
+    .tool-btn-game {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff !important;
+      border: none;
+      width: auto;
+      padding: 0 9px;
+      font-weight: 600;
+      font-size: 0.76rem;
+      gap: 4px;
+    }
+
+    .tool-select { height: 31px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-size: 0.76rem; padding: 0 0.35rem; }
+    .color-picker-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; overflow: hidden; }
+    .color-picker-wrap input[type="color"] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+
+    .chat-messages-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .msg-row { display: flex; flex-direction: column; max-width: 86%; }
+    .msg-row.msg-me { align-self: flex-start; align-items: flex-start; }
+    .msg-row.msg-other { align-self: flex-end; align-items: flex-end; }
+    .msg-sender-name { font-size: 0.72rem; font-weight: 700; margin-bottom: 2px; padding: 0 6px; color: #475569; }
+    .msg-bubble { padding: 0.5rem 0.8rem; border-radius: 16px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06); word-break: break-word; line-height: 1.4; background: #fff; border: 1px solid rgba(15, 23, 42, 0.06); }
+    .msg-row.msg-me .msg-bubble { border-top-left-radius: 4px; background: #dbeafe; border: 1px solid #93c5fd; color: #0f172a; }
+    .msg-row.msg-other .msg-bubble { border-top-right-radius: 4px; background: #dcfce7; border: 1px solid #86efac; color: #0f172a; }
+    .msg-time { font-size: 0.65rem; color: #64748b; margin-top: 2px; padding: 0 6px; }
+
+    .game-invite-card {
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 0.75rem;
+      min-width: 215px;
+    }
+
+    .chat-input-bar {
+      padding: 0.6rem 0.75rem;
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .chat-input-field { flex: 1; border-radius: 999px; border: 1px solid #cbd5e1; padding: 0.45rem 0.85rem; font-size: 0.9rem; outline: none; }
+    .chat-send-btn { width: 38px; height: 38px; border-radius: 50%; border: none; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    /* Inline Chat Drawer inside Game Modal */
+    .game-inline-chat {
+      margin-top: 0.75rem;
+      border-top: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 12px;
+      overflow: hidden;
+      display: none;
+    }
+    .game-inline-chat.open { display: block; }
+    .game-inline-msgs {
+      max-height: 150px;
+      overflow-y: auto;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    /* Game Picker */
+    .game-grid-btn { border: 1px solid #e2e8f0; border-radius: 14px; padding: 0.75rem; background: #fff; display: flex; align-items: center; gap: 0.75rem; cursor: pointer; width: 100%; text-align: left; }
+    .game-grid-btn:hover { border-color: #4f46e5; background: #eef2ff; }
+
+    /* Damier 8x8 (imported from index.html) */
+    .board-container {
+      width: min(100%, 340px);
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border: 4px solid #475569;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+      touch-action: manipulation;
+    }
+    .board-container .cell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+      cursor: pointer;
+    }
+    .board-container .cell.light { background-color: var(--board-light); }
+    .board-container .cell.dark { background-color: var(--board-dark); }
+    .board-container .cell.selected { background-color: #eab308 !important; }
+    .board-container .cell.selected .piece { transform: scale(1.08); box-shadow: 0 0 12px rgba(250, 204, 21, 0.9); }
+    .board-container .cell.valid-move::after {
+      content: '';
+      width: 32%;
+      height: 32%;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.8);
+      box-shadow: 0 0 8px #22c55e;
+    }
+    .board-container .piece {
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease;
+    }
+    .board-container .piece.white {
+      background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1);
+      border: 2px solid #94a3b8;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.35);
+      color: #b45309;
+    }
+    .board-container .piece.black {
+      background: radial-gradient(circle at 30% 30%, #475569, #0f172a);
+      border: 2px solid #020617;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+      color: #facc15;
+    }
+    .board-container .piece.king i { font-size: 0.85rem; }
+    .board-container .cell.blowable .piece {
+      outline: 3px solid #ef4444;
+      outline-offset: 2px;
+      animation: blowPulse 1.1s infinite;
+    }
+    @keyframes blowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.75); }
+      50% { box-shadow: 0 0 12px 4px rgba(239, 68, 68, 0.9); }
+    }
+
+    /* Billard 8-Ball (imported from index.html) */
+    .billard-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .billard-canvas {
+      display: block;
+      width: 100%;
+      max-width: 240px;
+      aspect-ratio: 2 / 3;
+      margin: 0 auto;
+      border-radius: 14px;
+      border: 6px solid #5c2d16;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45), inset 0 0 0 2px #92400e;
+      touch-action: none;
+      cursor: crosshair;
+      background: #14532d;
+    }
+    .billard-controls {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 2px;
+    }
+    .billard-controls .form-range {
+      margin: 0;
+    }
+
+    /* Fixed App Footer */
+    .app-footer-fixed {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      border-top: 2px solid #4f46e5;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.15);
+    }
+    .app-footer-fixed a {
+      color: #93c5fd;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .app-footer-fixed a:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+    body {
+      padding-bottom: 58px;
+    }
+    .minimized-dock {
+      bottom: 56px;
+    }
+
+    /* Fixed Header & Admin Panel */
+    .brand-header {
+      position: sticky;
+      top: 0;
+      z-index: 95;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+    }
+    .admin-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      font-size: 0.75rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .admin-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 0.35rem;
+      padding: 0.5rem 0.75rem;
+      background: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .admin-tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 0.45rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .admin-tab-btn.active {
+      background: #fff;
+      color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .admin-pane {
+      display: none;
+      padding: 0.9rem;
+      flex: 1 1 auto;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .admin-pane.active {
+      display: block;
+    }
+    .admin-contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      margin-bottom: 0.45rem;
+      background: #fff;
+    }
+      /* Bouton Radio Header */
+    .radio-header-btn {
+      position: relative;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #a78bfa;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .radio-header-btn:hover { border-color: #a78bfa; transform: scale(1.05); }
+    .radio-header-btn.is-playing {
+      color: #4ade80;
+      border-color: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+      animation: radioPulse 1.8s infinite;
+    }
+    .radio-live-dot {
+      position: absolute;
+      top: 1px; right: 1px;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #0f172a;
+    }
+    @keyframes radioPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+      50% { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0); }
+    }
+
+    /* Modale Radios du Monde */
+    .radio-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(2px);
+      z-index: 1055;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .radio-modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: min(82dvh, 620px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .radio-modal-header {
+      flex-shrink: 0;
+      height: 52px;
+      padding: 0 14px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .radio-modal-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .radio-station-list {
+      flex: 1;
+      min-height: 120px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+    .radio-station-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .radio-station-item:hover { background: #273549; border-color: #64748b; }
+    .radio-station-item.active {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: #22c55e;
+    }
+    .radio-station-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #0f172a;
+      border: 1px solid #334155;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: #a78bfa;
+    }
+    .radio-station-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .radio-station-name {
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #f8fafc;
+    }
+    .radio-station-meta {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .radio-modal-player {
+      flex-shrink: 0;
+      padding: 10px 12px;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Barre Mini-Radio réduite (au-dessus du footer fixe, sans superposition) */
+    .radio-mini-bar {
+      position: fixed;
+      bottom: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      height: var(--radio-bar-h);
+      background: rgba(15, 23, 42, 0.97);
+      border-top: 1px solid #334155;
+      border-left: 1px solid #334155;
+      border-right: 1px solid #334155;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      z-index: 1035;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 10px;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .radio-mini-title {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+
+  
+    /* Bouton Radio Flottant en bas à droite */
+    .radio-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 70px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid #475569;
+      background: #1e293b;
+      color: #a78bfa;
+      font-size: 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1060;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .radio-fab:hover { transform: scale(1.06); }
+    .radio-fab.is-minimized,
+    .radio-fab.is-playing {
+      background: #16a34a;
+      border-color: #4ade80;
+      color: #ffffff;
+    }
+    .radio-fab.is-playing {
+      animation: radioPulse 1.8s infinite;
+    }
+
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // Remplacez cette URL par l'URL de déploiement de votre API
+    const API_URL = "https://script.google.com/macros/s/AKfycbwGrh5nnx3c4f6DtzhyYr5CbtZ5GNsgBiyI4UCGe6y42FhY8XZSwQzbIHNlFoZl1aLA/exec";
+
+    async function apiCall(payload) {
+      if (!API_URL || !API_URL.startsWith("http")) {
+        return { ok: false, offline: true, error: "Service en cours de configuration." };
+      }
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (e) {
+        return { ok: false, error: "Impossible de joindre le serveur." };
+      }
+    }
+
+    const STORAGE_USERS_KEY = "darija_chat_users_v1";
+    const STORAGE_SESSION_KEY = "darija_chat_session_v1";
+    const STORAGE_MESSAGES_KEY = "darija_chat_messages_v1";
+    const STORAGE_CONFIG_KEY = "darija_chat_config_v1";
+    const STORAGE_ADMINS_KEY = "darija_chat_admins_v1";
+    const STORAGE_BUSY_KEY = "darija_chat_busy_users_v1";
+    function getBusyUsers() { return safeGetStorage(STORAGE_BUSY_KEY, {}); }
+    function setUserBusy(userId, busy) {
+      const map = getBusyUsers();
+      if (busy) map[userId] = true;
+      else delete map[userId];
+      safeSetStorage(STORAGE_BUSY_KEY, map);
+      apiCall({ action: "setBusy", userId, busy });
+    }
+    const DEFAULT_ADMINS = [{ id: "a_main", name: "Admin Principal", password: "Seddik" }];
+    const DEFAULT_APP_CONFIG = {
+      appTitle: "DarijaChat",
+      searchPlaceholder: "Rechercher...",
+      footerDev: "M.Seddik ELidrissi",
+      footerLinkText: "Visitez mon portfolio",
+      footerUrl: "https://mywebs-steel.vercel.app/",
+      primaryColor: "#4f46e5",
+      headerStart: "#4f46e5",
+      headerEnd: "#7c3aed",
+      footerBg: "#0f172a",
+      appBg: "#eef2ff"
+    };
+
+    const AVATAR_COLORS = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#ef4444", "#14b8a6"];
+
+
+
+    const GAMES_CATALOG = [
+      {
+        id: "dames",
+        name: "Jeu de Dames (8×8)",
+        icon: "fa-chess-board",
+        desc: "Captures multiples (rafle), promotion en Dame et règle Nfakh",
+        color: "#b45309"
+      },
+      {
+        id: "billard",
+        name: "Billard (8-Ball)",
+        icon: "fa-circle",
+        desc: "Empochez les billes colorées puis la noire (8) pour gagner",
+        color: "#059669"
+      }
+    ];
+
+    const FONT_OPTIONS = [
+      { label: "Sans", value: "Arial, sans-serif" },
+      { label: "Serif", value: "Georgia, serif" },
+      { label: "Mono", value: "'Courier New', monospace" },
+      { label: "Cursive", value: "cursive" },
+      { label: "Verdana", value: "Verdana, sans-serif" }
+    ];
+
+    function safeGetStorage(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+    }
+    function safeSetStorage(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+    function getConvKey(idA, idB) { return [idA, idB].sort().join("__"); }
+    function formatTime(iso) { return new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+    function pickColor(name) {
+      let sum = 0; for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+      return AVATAR_COLORS[sum % AVATAR_COLORS.length];
+    }
+
+    function playMessageSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [[587.33, 0, 0.12], [880, 0.1, 0.18]].forEach(([freq, delay, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + delay);
+          gain.gain.setValueAtTime(0.18, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur);
+        });
+      } catch (e) {}
+    }
+
+    let inviteLoopTimer = null;
+    function startInviteLoop() {
+      stopInviteLoop();
+      playInviteSound();
+      inviteLoopTimer = setInterval(playInviteSound, 2200);
+    }
+    function stopInviteLoop() {
+      if (inviteLoopTimer) {
+        clearInterval(inviteLoopTimer);
+        inviteLoopTimer = null;
+      }
+    }
+
+    function playInviteSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [[523.25, 0, 0.11], [659.25, 0.11, 0.11], [783.99, 0.22, 0.22]].forEach(([freq, delay, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + delay);
+          gain.gain.setValueAtTime(0.22, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur);
+        });
+      } catch (e) {}
+    }
+
+    /* ========= LOGIQUE DAMES 8x8 (importée de index.html) ========= */
+    function isEmptyCell(v) {
+      return v === 0 || v === "0" || v === "" || v === null || v === undefined;
+    }
+
+    function createInitialDamesBoard() {
+      return Array.from({ length: 8 }, (_, r) =>
+        Array.from({ length: 8 }, (_, c) =>
+          (r + c) % 2 === 1 ? (r < 3 ? "b" : r > 4 ? "w" : 0) : 0
+        )
+      );
+    }
+
+    function getValidDamesMoves(board, r, c, whiteDir = -1, onlyCaptures = false) {
+      if (!Array.isArray(board) || !board[r]) return [];
+      const piece = board[r][c];
+      if (isEmptyCell(piece)) return [];
+
+      const p = String(piece).trim();
+      const isWhite = p === "w" || p === "W";
+      const isKing = p === "W" || p === "B";
+      const bDir = -whiteDir;
+
+      const captureDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+      const stepDirs = isKing
+        ? captureDirs
+        : (isWhite ? [[whiteDir, -1], [whiteDir, 1]] : [[bDir, -1], [bDir, 1]]);
+
+      const chainMoves = [];
+
+      function dfsCaptures(currBoard, cr, cc, capturedSoFar, pathSoFar) {
+        let foundContinuation = false;
+
+        for (const [dr, dc] of captureDirs) {
+          const mr = cr + dr, mc = cc + dc;
+          const jr = cr + dr * 2, jc = cc + dc * 2;
+
+          if (jr < 0 || jr >= 8 || jc < 0 || jc >= 8) continue;
+          if (!isEmptyCell(currBoard[jr][jc])) continue;
+
+          const mid = currBoard[mr]?.[mc];
+          if (isEmptyCell(mid)) continue;
+
+          const midStr = String(mid).trim();
+          const midIsWhite = midStr === "w" || midStr === "W";
+          if (midIsWhite === isWhite) continue;
+
+          const alreadyCaptured = capturedSoFar.some(x => x.r === mr && x.c === mc);
+          if (alreadyCaptured) continue;
+
+          const nextBoard = currBoard.map(row => [...row]);
+          nextBoard[jr][jc] = nextBoard[cr][cc];
+          nextBoard[cr][cc] = 0;
+          nextBoard[mr][mc] = 0;
+
+          const nextCaptured = [...capturedSoFar, { r: mr, c: mc }];
+          const nextPath = [...pathSoFar, { r: jr, c: jc }];
+
+          foundContinuation = true;
+          dfsCaptures(nextBoard, jr, jc, nextCaptured, nextPath);
+        }
+
+        if (!foundContinuation && capturedSoFar.length > 0) {
+          const last = pathSoFar[pathSoFar.length - 1];
+          chainMoves.push({
+            r: last.r,
+            c: last.c,
+            captures: capturedSoFar,
+            capture: capturedSoFar[0],
+            path: pathSoFar
+          });
+        }
+      }
+
+      dfsCaptures(board, r, c, [], []);
+
+      if (chainMoves.length > 0) {
+        const maxLen = Math.max(...chainMoves.map(m => m.captures.length));
+        return chainMoves.filter(m => m.captures.length === maxLen);
+      }
+
+      if (onlyCaptures) return [];
+
+      const moves = [];
+      for (const [dr, dc] of stepDirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && isEmptyCell(board[nr][nc])) {
+          moves.push({ r: nr, c: nc, captures: [], capture: null, path: [{ r: nr, c: nc }] });
+        }
+      }
+      return moves;
+    }
+
+    function getPiecesWithCaptures(board, color, whiteDir = -1) {
+      const result = [];
+      if (!Array.isArray(board) || board.length !== 8) return result;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = board[r]?.[c];
+          if (isEmptyCell(cell)) continue;
+          const p = String(cell).trim();
+          const isPlayerPiece = color === "w" ? (p === "w" || p === "W") : (p === "b" || p === "B");
+          if (isPlayerPiece) {
+            const capMoves = getValidDamesMoves(board, r, c, whiteDir, true);
+            if (capMoves.length > 0) result.push({ r, c });
+          }
+        }
+      }
+      return result;
+    }
+
+    function hasAnyDamesMove(board, color, whiteDir = -1) {
+      if (!Array.isArray(board) || board.length !== 8) return false;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = board[r]?.[c];
+          if (isEmptyCell(cell)) continue;
+          const p = String(cell).trim();
+          const isPlayerPiece = color === "w" ? (p === "w" || p === "W") : (p === "b" || p === "B");
+          if (isPlayerPiece && getValidDamesMoves(board, r, c, whiteDir).length > 0) return true;
+        }
+      }
+      return false;
+    }
+
+    /* ========= LOGIQUE BILLARD 8-BALL (importée de index.html) ========= */
+    const B_W = 360, B_H = 540, B_R = 11, B_PR = 19, B_MARGIN = 16;
+    const B_POCKETS = [
+      { x: B_MARGIN, y: B_MARGIN },
+      { x: B_W - B_MARGIN, y: B_MARGIN },
+      { x: B_MARGIN - 2, y: B_H / 2 },
+      { x: B_W - B_MARGIN + 2, y: B_H / 2 },
+      { x: B_MARGIN, y: B_H - B_MARGIN },
+      { x: B_W - B_MARGIN, y: B_H - B_MARGIN }
+    ];
+
+    function createInitialBillardBalls() {
+      const colors = [
+        "#facc15", "#2563eb", "#dc2626", "#7c3aed", "#f97316",
+        "#16a34a", "#991b1b", "#38bdf8", "#ec4899"
+      ];
+      const balls = [{ id: 0, x: B_W / 2, y: 410, vx: 0, vy: 0, color: "#ffffff", type: "cue", potted: false }];
+      const startX = B_W / 2;
+      const startY = 140;
+      const spacing = B_R * 2 + 1.5;
+      const rows = [
+        [1],
+        [2, 3],
+        [4, 8, 5],
+        [6, 7, 9, 10]
+      ];
+      let cIdx = 0;
+      rows.forEach((row, r) => {
+        const y = startY - r * (spacing * 0.88);
+        const rowStartX = startX - ((row.length - 1) * spacing) / 2;
+        row.forEach((id, i) => {
+          const x = rowStartX + i * spacing;
+          if (id === 8) {
+            balls.push({ id: 8, x, y, vx: 0, vy: 0, color: "#0f172a", type: "black", potted: false });
+          } else {
+            balls.push({ id, x, y, vx: 0, vy: 0, color: colors[cIdx % colors.length], type: "target", potted: false });
+            cIdx++;
+          }
+        });
+      });
+      return balls;
+    }
+
+    /* ========= COMPOSANT RADIOS DU MONDE (API Radio Browser) ========= */
+    const RADIO_API_BASE = "https://de1.api.radio-browser.info/json";
+
+    function RadioPlayer({
+      isOpen,
+      isMinimized,
+      onMinimize,
+      onExpand,
+      onClose,
+      onPlayingChange
+    }) {
+      const audioRef = useRef(null);
+      const [countries, setCountries] = useState([]);
+      const [selectedCountry, setSelectedCountry] = useState("Morocco");
+      const [stations, setStations] = useState([]);
+      const [stationSearch, setStationSearch] = useState("");
+      const [loadingCountries, setLoadingCountries] = useState(false);
+      const [loadingStations, setLoadingStations] = useState(false);
+      const [currentStation, setCurrentStation] = useState(null);
+      const [isPlaying, setIsPlaying] = useState(false);
+      const [streamStatus, setStreamStatus] = useState("");
+      const [volume, setVolume] = useState(0.8);
+
+      useEffect(() => {
+        if (onPlayingChange) onPlayingChange(isPlaying);
+      }, [isPlaying, onPlayingChange]);
+
+      useEffect(() => {
+        if (audioRef.current) {
+          audioRef.current.volume = volume;
+        }
+      }, [volume]);
+
+      useEffect(() => {
+        if (!isOpen || countries.length > 0) return;
+        let cancelled = false;
+        const loadCountries = async () => {
+          setLoadingCountries(true);
+          try {
+            const res = await fetch(`${RADIO_API_BASE}/countries?order=stationcount&reverse=true&limit=250`);
+            const data = await res.json();
+            if (!cancelled && Array.isArray(data)) {
+              const valid = data
+                .filter(c => c.name && c.name.trim() && c.stationcount > 0)
+                .sort((a, b) => a.name.localeCompare(b.name));
+              setCountries(valid);
+              if (!valid.some(c => c.name === selectedCountry) && valid.length > 0) {
+                setSelectedCountry(valid[0].name);
+              }
+            }
+          } catch (e) {
+            if (!cancelled) setStreamStatus("Impossible de charger la liste des pays.");
+          } finally {
+            if (!cancelled) setLoadingCountries(false);
+          }
+        };
+        loadCountries();
+        return () => { cancelled = true; };
+      }, [isOpen, countries.length]);
+
+      useEffect(() => {
+        if (!isOpen || !selectedCountry) return;
+        let cancelled = false;
+        const loadStations = async () => {
+          setLoadingStations(true);
+          setStreamStatus("");
+          try {
+            const url = `${RADIO_API_BASE}/stations/bycountryexact/${encodeURIComponent(selectedCountry)}?order=clickcount&reverse=true&limit=50&hidebroken=true`;
+            const res = await fetch(url);
+            const data = await res.json();
+            if (!cancelled && Array.isArray(data)) {
+              setStations(data.filter(s => s.url_resolved || s.url));
+            }
+          } catch (e) {
+            if (!cancelled) setStreamStatus("Erreur lors du chargement des radios.");
+          } finally {
+            if (!cancelled) setLoadingStations(false);
+          }
+        };
+        loadStations();
+        return () => { cancelled = true; };
+      }, [isOpen, selectedCountry]);
+
+      const playStation = async (station) => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        const streamUrl = station.url_resolved || station.url;
+        if (!streamUrl) return;
+
+        setCurrentStation(station);
+        setStreamStatus("Connexion au flux...");
+        try {
+          audio.pause();
+          audio.src = streamUrl;
+          audio.volume = volume;
+          await audio.play();
+          setIsPlaying(true);
+          setStreamStatus("");
+        } catch (err) {
+          setIsPlaying(false);
+          setStreamStatus("Flux indisponible ou bloqué. Essayez une autre radio.");
+        }
+      };
+
+      const togglePlayPause = async () => {
+        const audio = audioRef.current;
+        if (!audio || !currentStation) return;
+        if (isPlaying) {
+          audio.pause();
+          setIsPlaying(false);
+        } else {
+          setStreamStatus("Reprise...");
+          try {
+            await audio.play();
+            setIsPlaying(true);
+            setStreamStatus("");
+          } catch (err) {
+            setIsPlaying(false);
+            setStreamStatus("Impossible de relancer ce flux.");
+          }
+        }
+      };
+
+      const handleCloseAndStop = () => {
+        const audio = audioRef.current;
+        if (audio) {
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+        }
+        setIsPlaying(false);
+        setCurrentStation(null);
+        setStreamStatus("");
+        onClose();
+      };
+
+      const filteredStations = stations.filter(s =>
+        !stationSearch.trim() ||
+        String(s.name || "").toLowerCase().includes(stationSearch.trim().toLowerCase()) ||
+        String(s.tags || "").toLowerCase().includes(stationSearch.trim().toLowerCase())
+      );
+
+      return (
+        <>
+          <audio
+            ref={audioRef}
+            preload="none"
+            onPlaying={() => { setIsPlaying(true); setStreamStatus(""); }}
+            onPause={() => setIsPlaying(false)}
+            onError={() => {
+              if (currentStation) {
+                setIsPlaying(false);
+                setStreamStatus("Flux indisponible. Choisissez une autre station.");
+              }
+            }}
+          />
+
+          <button
+            type="button"
+            className={`radio-fab ${isMinimized ? "is-minimized" : ""} ${isPlaying ? "is-playing" : ""}`}
+            onClick={() => {
+              if (isOpen && !isMinimized) onMinimize();
+              else onExpand();
+            }}
+            title={isMinimized ? "Agrandir la radio" : isOpen ? "Réduire la radio" : "Ouvrir la radio"}
+            aria-label={isMinimized ? "Agrandir la radio" : isOpen ? "Réduire la radio" : "Ouvrir la radio"}
+          >
+            <i className="fa-solid fa-radio"></i>
+            {isPlaying && <span className="radio-live-dot"></span>}
+          </button>
+
+          {isOpen && !isMinimized && (
+            <div className="radio-modal-backdrop" onClick={onMinimize}>
+              <div className="radio-modal-card" onClick={e => e.stopPropagation()}>
+                <div className="radio-modal-header">
+                  <div className="fw-bold small d-flex align-items-center gap-2">
+                    <i className="fa-solid fa-radio text-success"></i>
+                    <span>Radios du Monde</span>
+                  </div>
+                  <div className="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-warning py-0 px-2"
+                      onClick={onMinimize}
+                      title="Réduire"
+                      aria-label="Réduire"
+                    >
+                      <i className="fa-solid fa-minus"></i>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-close btn-close-white btn-sm"
+                      onClick={handleCloseAndStop}
+                      title="Fermer et arrêter"
+                      aria-label="Fermer"
+                    ></button>
+                  </div>
+                </div>
+
+                <div className="radio-modal-body">
+                  <div>
+                    <label className="form-label small text-secondary mb-1">Pays</label>
+                    <select
+                      className="form-select form-select-sm bg-dark text-white border-secondary"
+                      value={selectedCountry}
+                      onChange={e => setSelectedCountry(e.target.value)}
+                      disabled={loadingCountries}
+                    >
+                      {loadingCountries && <option>Chargement des pays...</option>}
+                      {!loadingCountries && countries.length === 0 && (
+                        <option value="Morocco">Morocco</option>
+                      )}
+                      {countries.map(c => (
+                        <option key={c.name} value={c.name}>
+                          {c.name} ({c.stationcount})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <input
+                      type="text"
+                      className="form-control form-control-sm bg-dark text-white border-secondary"
+                      placeholder="Rechercher une radio..."
+                      value={stationSearch}
+                      onChange={e => setStationSearch(e.target.value)}
+                    />
+                  </div>
+
+                  {streamStatus && (
+                    <div className="small text-warning text-center">{streamStatus}</div>
+                  )}
+
+                  <div className="radio-station-list">
+                    {loadingStations ? (
+                      <div className="text-center text-secondary small py-4">
+                        Chargement des radios de {selectedCountry}...
+                      </div>
+                    ) : filteredStations.length === 0 ? (
+                      <div className="text-center text-secondary small py-4">
+                        Aucune radio trouvée pour ce pays.
+                      </div>
+                    ) : (
+                      filteredStations.map(st => {
+                        const isCurrent = currentStation && currentStation.stationuuid === st.stationuuid;
+                        return (
+                          <div
+                            key={st.stationuuid}
+                            className={`radio-station-item ${isCurrent ? "active" : ""}`}
+                            onClick={() => playStation(st)}
+                          >
+                            {st.favicon ? (
+                              <img
+                                src={st.favicon}
+                                alt=""
+                                className="radio-station-logo"
+                                onError={e => { e.currentTarget.style.display = "none"; }}
+                              />
+                            ) : (
+                              <div className="radio-station-logo">
+                                <i className="fa-solid fa-music"></i>
+                              </div>
+                            )}
+                            <div className="radio-station-info">
+                              <div className="radio-station-name">{st.name || "Station"}</div>
+                              <div className="radio-station-meta">
+                                {[st.bitrate ? `${st.bitrate} kbps` : "", st.tags].filter(Boolean).join(" · ") || selectedCountry}
+                              </div>
+                            </div>
+                            <i className={`fa-solid ${isCurrent && isPlaying ? "fa-volume-high text-success" : "fa-play text-info"}`}></i>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                <div className="radio-modal-player">
+                  <div className="d-flex align-items-center justify-content-between gap-2">
+                    <div className="small fw-semibold text-truncate flex-grow-1">
+                      {currentStation ? currentStation.name : "Sélectionnez une station"}
+                    </div>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${isPlaying ? "btn-warning text-dark" : "btn-success"}`}
+                      onClick={togglePlayPause}
+                      disabled={!currentStation}
+                    >
+                      <i className={`fa-solid ${isPlaying ? "fa-pause" : "fa-play"}`}></i>
+                    </button>
+                  </div>
+                  <div className="d-flex align-items-center gap-2">
+                    <i className="fa-solid fa-volume-low text-secondary small"></i>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value={volume}
+                      onChange={e => setVolume(Number(e.target.value))}
+                      className="form-range flex-grow-1"
+                    />
+                    <i className="fa-solid fa-volume-high text-secondary small"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      );
+    }
+
+
+    function App() {
+      const [users, setUsers] = useState(() => {
+        const saved = safeGetStorage(STORAGE_USERS_KEY, []);
+        return Array.isArray(saved) ? saved : [];
+      });
+      const [currentUser, setCurrentUser] = useState(() => safeGetStorage(STORAGE_SESSION_KEY, null));
+      const [messagesMap, setMessagesMap] = useState(() => safeGetStorage(STORAGE_MESSAGES_KEY, {}));
+      useEffect(() => {
+        let cancelled = false;
+        const syncAll = async () => {
+          const data = await apiCall({ action: "bootstrap" });
+          if (cancelled || !data || !data.ok) return;
+          if (Array.isArray(data.users)) setUsers(data.users);
+          if (Array.isArray(data.admins) && data.admins.length > 0) setAdmins(data.admins);
+          if (data.config && Object.keys(data.config).length > 0) {
+            setAppConfig((prev) => ({ ...prev, ...data.config }));
+          }
+          if (data.messagesMap) {
+            messagesMapRef.current = data.messagesMap;
+            setMessagesMap(data.messagesMap);
+          }
+          if (data.busy) safeSetStorage(STORAGE_BUSY_KEY, data.busy);
+        };
+        syncAll();
+        const timer = setInterval(syncAll, 5000);
+        return () => { cancelled = true; clearInterval(timer); };
+      }, []);
+
+      const [minimizedIds, setMinimizedIds] = useState([]);
+      const [minimizedGames, setMinimizedGames] = useState([]);
+      const [unreadMap, setUnreadMap] = useState({});
+
+      const activeChatPartnerIdRef = useRef(null);
+      const activeGamePartnerIdRef = useRef(null);
+      const inlineChatOpenRef = useRef(false);
+      const messagesMapRef = useRef(messagesMap);
+      messagesMapRef.current = messagesMap;
+
+      const [authMode, setAuthMode] = useState("login");
+      const [nameInput, setNameInput] = useState("");
+      const [passInput, setPassInput] = useState("");
+      const [searchQuery, setSearchQuery] = useState("");
+      const [isRadioOpen, setIsRadioOpen] = useState(false);
+      const [isRadioMinimized, setIsRadioMinimized] = useState(false);
+      const [isRadioPlaying, setIsRadioPlaying] = useState(false);
+      const [admins, setAdmins] = useState(() => {
+        const saved = safeGetStorage(STORAGE_ADMINS_KEY, null);
+        if (saved && Array.isArray(saved) && saved.length > 0) return saved;
+        safeSetStorage(STORAGE_ADMINS_KEY, DEFAULT_ADMINS);
+        return DEFAULT_ADMINS;
+      });
+      useEffect(() => { safeSetStorage(STORAGE_ADMINS_KEY, admins); }, [admins]);
+
+      const [appConfig, setAppConfig] = useState(() => ({
+        ...DEFAULT_APP_CONFIG,
+        ...safeGetStorage(STORAGE_CONFIG_KEY, {})
+      }));
+      useEffect(() => {
+        safeSetStorage(STORAGE_CONFIG_KEY, appConfig);
+        document.documentElement.style.setProperty("--primary", appConfig.primaryColor);
+        document.body.style.background = appConfig.appBg;
+        const ft = document.querySelector(".app-footer-fixed");
+        if (ft) {
+          ft.style.background = appConfig.footerBg;
+          ft.style.borderTopColor = appConfig.primaryColor;
+          ft.innerHTML = `<div>Developpé Par : <strong>${escapeHtml(appConfig.footerDev)}</strong></div><div><a href="${escapeHtml(appConfig.footerUrl)}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe me-1"></i>${escapeHtml(appConfig.footerLinkText)}</a></div>`;
+        }
+      }, [appConfig]);
+
+      useEffect(() => { safeSetStorage(STORAGE_USERS_KEY, users); }, [users]);
+      useEffect(() => { safeSetStorage(STORAGE_SESSION_KEY, currentUser); }, [currentUser]);
+      useEffect(() => { safeSetStorage(STORAGE_MESSAGES_KEY, messagesMap); }, [messagesMap]);
+
+      const otherOnlineUsers = useMemo(() => {
+        if (!currentUser) return [];
+        return users.filter((u) => u.id !== currentUser.id && u.online && u.name.toLowerCase().includes(searchQuery.trim().toLowerCase()));
+      }, [users, currentUser, searchQuery]);
+
+      const markAsRead = (partnerId) => {
+        setUnreadMap((prev) => {
+          if (!prev[partnerId]) return prev;
+          const next = { ...prev }; delete next[partnerId]; return next;
+        });
+      };
+
+      const addUnread = (partnerId) => {
+        setUnreadMap((prev) => ({ ...prev, [partnerId]: (prev[partnerId] || 0) + 1 }));
+        setMinimizedIds((prev) => (prev.includes(partnerId) ? prev : [...prev, partnerId]));
+      };
+
+      const removeMinimized = (partnerId, e) => {
+        if (e) e.stopPropagation();
+        setMinimizedIds((prev) => prev.filter((id) => id !== partnerId));
+      };
+
+      const removeMinimizedGame = (partnerId, gameId, e) => {
+        if (e) e.stopPropagation();
+        setMinimizedGames((prev) => prev.filter((g) => !(g.partnerId === partnerId && g.gameId === gameId)));
+      };
+
+      const handleAuthSubmit = async (e) => {
+        e.preventDefault();
+        const trimmedName = nameInput.trim(), trimmedPass = passInput.trim();
+        if (!trimmedName || !trimmedPass) return Swal.fire({ icon: "warning", title: "Champs obligatoires", text: "3afak dkhol smiya o mot de passe." });
+        if (authMode === "register") {
+          const res = await apiCall({ action: "register", name: trimmedName, password: trimmedPass, color: pickColor(trimmedName) });
+          if (res && res.ok && res.user) {
+            setUsers((p) => [...p, res.user]);
+            setCurrentUser(res.user);
+            setNameInput(""); setPassInput("");
+            return;
+          }
+          if (res && !res.offline) return Swal.fire({ icon: "error", title: "Erreur", text: res.error || "Inscription impossible." });
+          if (users.find((u) => u.name.toLowerCase() === trimmedName.toLowerCase())) return Swal.fire({ icon: "error", title: "Smiya kayna deja", text: "Dir Connexion." });
+          const newUser = { id: "u_" + Date.now(), name: trimmedName, password: trimmedPass, online: true, color: pickColor(trimmedName), status: "Connecté maintenant" };
+          setUsers((p) => [...p, newUser]); setCurrentUser(newUser); setNameInput(""); setPassInput("");
+        } else {
+          const res = await apiCall({ action: "login", name: trimmedName, password: trimmedPass });
+          if (res && res.ok && res.user) {
+            setUsers((p) => p.some((u) => u.id === res.user.id) ? p.map((u) => u.id === res.user.id ? res.user : u) : [...p, res.user]);
+            setCurrentUser(res.user);
+            setNameInput(""); setPassInput("");
+            return;
+          }
+          if (res && !res.offline) return Swal.fire({ icon: "error", title: "Erreur", text: res.error || "Identifiants incorrects." });
+          const found = users.find((u) => u.name.toLowerCase() === trimmedName.toLowerCase() && u.password === trimmedPass);
+          if (!found) return Swal.fire({ icon: "error", title: "Erreur", text: "Identifiants incorrects." });
+          const upd = { ...found, online: true };
+          setUsers((p) => p.map((u) => (u.id === found.id ? upd : u))); setCurrentUser(upd); setNameInput(""); setPassInput("");
+        }
+      };
+
+      const handleLogout = () => {
+        if (currentUser) apiCall({ action: "logout", userId: currentUser.id });
+        activeChatPartnerIdRef.current = null;
+        activeGamePartnerIdRef.current = null;
+        setMinimizedIds([]); setMinimizedGames([]); setUnreadMap({}); setCurrentUser(null);
+      };
+
+      const renderMiniMsgsHtml = (convKey, partner) => {
+        const list = messagesMapRef.current[convKey] || [];
+        return list.map((m) => {
+          const isMe = m.senderId === currentUser.id;
+          return `
+            <div class="msg-row ${isMe ? "msg-me" : "msg-other"}" style="max-width:92%;">
+              <div class="msg-sender-name" style="font-size:0.65rem;">${isMe ? escapeHtml(currentUser.name) : escapeHtml(partner.name)}</div>
+              <div class="msg-bubble" style="padding:0.35rem 0.65rem;font-size:0.82rem;${isMe ? `border-left:4px solid ${currentUser.color};` : `border-right:4px solid ${partner.color};`}">${escapeHtml(m.text)}</div>
+            </div>`;
+        }).join("");
+      };
+
+      // ================= PLAYABLE GAMES (DAMES & BILLARD FROM index.html) =================
+
+      const showGameResultAlert = (type, title, text, gameId, partner) => {
+        const iconMap = { win: "success", lose: "error", draw: "info" };
+        Swal.fire({
+          icon: iconMap[type] || "info",
+          title,
+          text,
+          showCancelButton: true,
+          confirmButtonText: '<i class="fa-solid fa-rotate-left me-1"></i> Rejouer',
+          cancelButtonText: '<i class="fa-solid fa-comments me-1"></i> Retour chat',
+          confirmButtonColor: type === "win" ? "#10b981" : type === "lose" ? "#ef4444" : "#4f46e5",
+          cancelButtonColor: "#64748b"
+        }).then((res) => {
+          if (res.isConfirmed) {
+            launchGame(gameId, partner);
+          } else {
+            openChatModal(partner);
+          }
+        });
+      };
+
+      const launchGame = (gameId, partner) => {
+        const gameInfo = GAMES_CATALOG.find((g) => g.id === gameId) || GAMES_CATALOG[0];
+        const convKey = getConvKey(currentUser.id, partner.id);
+        activeGamePartnerIdRef.current = partner.id;
+        inlineChatOpenRef.current = false;
+        stopInviteLoop();
+        setUserBusy(currentUser.id, true);
+        setUserBusy(partner.id, true);
+        let animId = null;
+
+        const gameHeaderHtml = `
+          <div class="chat-modal-header">
+            <div class="d-flex align-items-center gap-2 text-start">
+              <i class="fa-solid ${gameInfo.icon} fa-lg" style="color:${gameInfo.color}"></i>
+              <div>
+                <div class="fw-bold small mb-0">${gameInfo.name}</div>
+                <div class="text-muted" style="font-size:0.68rem;">vs ${escapeHtml(partner.name)}</div>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" id="gameChatToggleBtn" class="btn btn-sm btn-outline-primary rounded-pill px-2 fw-semibold btn-game-chat d-inline-flex align-items-center gap-1" title="Ouvrir le chat en même temps">
+                <i class="fa-solid fa-comments"></i>
+                <span>Chat</span>
+                <span id="gameChatUnreadBadge" class="badge bg-danger rounded-pill d-none">0</span>
+              </button>
+              <button type="button" id="gameMinimizeBtn" class="btn btn-sm btn-light rounded-circle" style="width:30px;height:30px;" title="Réduire le jeu">
+                <i class="fa-solid fa-window-minimize" style="transform:translateY(-3px);"></i>
+              </button>
+              <button type="button" id="gameCloseBtn" class="btn btn-sm btn-light rounded-circle" style="width:30px;height:30px;" title="Fermer">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const inlineChatDrawerHtml = `
+          <div id="gameInlineChat" class="game-inline-chat">
+            <div id="gameInlineMsgs" class="game-inline-msgs">${renderMiniMsgsHtml(convKey, partner)}</div>
+            <form id="gameInlineChatForm" class="chat-input-bar" style="padding:0.4rem 0.55rem;">
+              <input type="text" id="gameInlineInput" class="chat-input-field" style="font-size:0.82rem;padding:0.35rem 0.7rem;" placeholder="Sift message f chat..." autocomplete="off" />
+              <button type="submit" class="chat-send-btn" style="width:32px;height:32px;"><i class="fa-solid fa-paper-plane" style="font-size:0.75rem;"></i></button>
+            </form>
+          </div>
+        `;
+
+        let bodyHtml = "";
+        if (gameId === "dames") {
+          bodyHtml = `
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div id="damesStatus" class="small fw-bold text-primary">Tour: ${escapeHtml(currentUser.name)} (Blancs)</div>
+              <div id="damesCounts" class="small text-muted fw-semibold"></div>
+            </div>
+            <div id="damesPauseBanner" class="alert alert-warning py-1 px-2 mb-1 small text-center d-none"><i class="fa-solid fa-pause-circle me-1"></i>Vous êtes en pause.</div>
+            <div id="damesNotice" class="small fw-semibold text-center text-success mb-1" style="min-height:18px;"></div>
+            <div id="damesBoard" class="board-container"></div>
+            <div class="d-flex justify-content-center gap-2 mt-2 flex-wrap">
+              <button id="damesBlowBtn" class="btn btn-sm btn-danger fw-bold d-none"><i class="fa-solid fa-wind me-1"></i>Nfakh</button>
+              <button id="damesNudgeBtn" class="btn btn-sm btn-outline-info"><i class="fa-solid fa-bell me-1"></i>Rappel</button>
+              <button id="damesPauseBtn" class="btn btn-sm btn-outline-warning"><i class="fa-solid fa-pause me-1"></i>Pause</button>
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            <div class="billard-wrap">
+              <div class="d-flex gap-2 small fw-bold flex-wrap justify-content-center">
+                <span class="badge bg-primary">${escapeHtml(currentUser.name)} : <span id="bScoreW">0</span></span>
+                <span class="badge bg-dark border border-secondary">Reste : <span id="bTargetsLeft">9</span> + ⑧</span>
+                <span class="badge bg-danger">${escapeHtml(partner.name)} : <span id="bScoreB">0</span></span>
+              </div>
+              <div id="bTurnStatus" class="small fw-bold text-success text-center">Tour : ${escapeHtml(currentUser.name)}</div>
+              <div id="bLastInfo" class="small text-muted text-center" style="min-height:18px;"></div>
+              <canvas id="billardCanvas" class="billard-canvas" width="${B_W}" height="${B_H}"></canvas>
+              <div class="billard-controls">
+                <span class="small text-secondary fw-semibold" style="min-width:38px;">Visée</span>
+                <button type="button" id="bAngleLeft" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Tourner à gauche"><i class="fa-solid fa-rotate-left"></i></button>
+                <input type="range" id="bAngleRange" min="-180" max="180" value="-90" class="form-range flex-grow-1" />
+                <button type="button" id="bAngleRight" class="btn btn-sm btn-outline-secondary py-0 px-2" title="Tourner à droite"><i class="fa-solid fa-rotate-right"></i></button>
+              </div>
+              <div class="billard-controls">
+                <span class="small text-secondary fw-semibold" style="min-width:38px;">Force</span>
+                <input type="range" id="bPowerRange" min="15" max="100" value="65" class="form-range flex-grow-1" />
+                <button type="button" id="bShootBtn" class="btn btn-sm btn-success fw-bold px-3">Tirer</button>
+              </div>
+
+            </div>
+          `;
+        }
+
+        Swal.fire({
+          html: `${gameHeaderHtml}<div class="p-3">${bodyHtml}${inlineChatDrawerHtml}</div><div class="swal-modal-dev-footer"><div>Développé Par : <strong>M.Seddik ELidrissi</strong></div><div><a href="https://mywebs-steel.vercel.app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe me-1"></i>Visitez mon portfolio</a></div></div>`,
+          showConfirmButton: false,
+          customClass: { popup: "swal-chat-popup", htmlContainer: "swal-chat-html" },
+          willClose: () => {
+            if (animId) cancelAnimationFrame(animId);
+            activeGamePartnerIdRef.current = null;
+            inlineChatOpenRef.current = false;
+          },
+          didOpen: () => {
+            const chatToggleBtn = document.getElementById("gameChatToggleBtn");
+            const badgeEl = document.getElementById("gameChatUnreadBadge");
+            const inlineDrawer = document.getElementById("gameInlineChat");
+            const inlineMsgsEl = document.getElementById("gameInlineMsgs");
+            const inlineForm = document.getElementById("gameInlineChatForm");
+            const inlineInput = document.getElementById("gameInlineInput");
+
+            const syncBadge = (count) => {
+              if (!badgeEl || !chatToggleBtn) return;
+              if (count > 0) {
+                badgeEl.textContent = count;
+                badgeEl.classList.remove("d-none");
+                chatToggleBtn.classList.add("has-unread");
+              } else {
+                badgeEl.classList.add("d-none");
+                chatToggleBtn.classList.remove("has-unread");
+              }
+            };
+
+            syncBadge(unreadMap[partner.id] || 0);
+
+            chatToggleBtn.onclick = () => {
+              inlineChatOpenRef.current = !inlineChatOpenRef.current;
+              inlineDrawer.classList.toggle("open", inlineChatOpenRef.current);
+              if (inlineChatOpenRef.current) {
+                markAsRead(partner.id);
+                syncBadge(0);
+                inlineMsgsEl.innerHTML = renderMiniMsgsHtml(convKey, partner);
+                inlineMsgsEl.scrollTop = inlineMsgsEl.scrollHeight;
+                inlineInput.focus();
+              }
+            };
+
+            document.getElementById("gameMinimizeBtn").onclick = () => {
+              setMinimizedGames((prev) => prev.some((g) => g.partnerId === partner.id && g.gameId === gameId) ? prev : [...prev, { partnerId: partner.id, gameId }]);
+              Swal.close();
+            };
+
+            document.getElementById("gameCloseBtn").onclick = () => {
+              setUserBusy(currentUser.id, false);
+              setUserBusy(partner.id, false);
+              setMinimizedGames((prev) => prev.filter((g) => !(g.partnerId === partner.id && g.gameId === gameId)));
+              Swal.close();
+            };
+
+            inlineForm.onsubmit = (e) => {
+              e.preventDefault();
+              const text = inlineInput.value.trim();
+              if (!text) return;
+              const myMsg = { id: "m_" + Date.now(), senderId: currentUser.id, senderName: currentUser.name, text, createdAt: new Date().toISOString() };
+              const nextList = [...(messagesMapRef.current[convKey] || []), myMsg];
+              messagesMapRef.current = { ...messagesMapRef.current, [convKey]: nextList };
+              setMessagesMap((prev) => ({ ...prev, [convKey]: nextList }));
+              inlineMsgsEl.innerHTML = renderMiniMsgsHtml(convKey, partner);
+              inlineMsgsEl.scrollTop = inlineMsgsEl.scrollHeight;
+              inlineInput.value = "";
+
+              apiCall({ action: "sendMessage", convKey, message: myMsg });
+            };
+
+            if (gameId === "dames") {
+              const boardEl = document.getElementById("damesBoard");
+              const statusEl = document.getElementById("damesStatus");
+              const countsEl = document.getElementById("damesCounts");
+              const blowBtn = document.getElementById("damesBlowBtn");
+              const pauseBtn = document.getElementById("damesPauseBtn");
+              const nudgeBtn = document.getElementById("damesNudgeBtn");
+              const pauseBanner = document.getElementById("damesPauseBanner");
+              const noticeEl = document.getElementById("damesNotice");
+              let isPaused = false;
+              const playBeep = () => {
+                try {
+                  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                  if (!AudioCtx) return;
+                  const ctx = new AudioCtx();
+                  const now = ctx.currentTime;
+                  const osc = ctx.createOscillator();
+                  const gain = ctx.createGain();
+                  osc.type = "sine";
+                  osc.frequency.setValueAtTime(660, now);
+                  gain.gain.setValueAtTime(0.18, now);
+                  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                  osc.connect(gain);
+                  gain.connect(ctx.destination);
+                  osc.start(now);
+                  osc.stop(now + 0.22);
+                } catch (e) {}
+              };
+              let noticeTimer = null;
+              const showDamesNotice = (msg, cls = "text-success") => {
+                if (!noticeEl) return;
+                clearTimeout(noticeTimer);
+                noticeEl.className = `small fw-semibold text-center mb-1 ${cls}`;
+                noticeEl.textContent = msg;
+                noticeTimer = setTimeout(() => { if (noticeEl) noticeEl.textContent = ""; }, 2600);
+              };
+              let board = [], turn = "w", selected = null, validMoves = [], blowable = [], selectedBlow = null;
+
+              const countPieces = () => {
+                let w = 0, b = 0;
+                board.flat().forEach((cell) => {
+                  const p = isEmptyCell(cell) ? "" : String(cell).trim();
+                  if (p === "w" || p === "W") w++;
+                  if (p === "b" || p === "B") b++;
+                });
+                return { w, b };
+              };
+
+              const checkEnd = (extra = "") => {
+                const { w, b } = countPieces();
+                if (b === 0) {
+                  setTimeout(() => showGameResultAlert("win", "🎉 Victoire !", `Bravo ${currentUser.name}, tu as gagné !${extra}`, "dames", partner), 250);
+                  return true;
+                }
+                if (w === 0) {
+                  setTimeout(() => showGameResultAlert("lose", "😢 Vous avez perdu !", `${partner.name} a remporté la partie.${extra}`, "dames", partner), 250);
+                  return true;
+                }
+                if (!hasAnyDamesMove(board, turn, -1)) {
+                  const iWon = turn === "b";
+                  setTimeout(() => showGameResultAlert(iWon ? "win" : "lose", iWon ? "🎉 Victoire !" : "😢 Vous avez perdu !", `${iWon ? currentUser.name : partner.name} gagne (aucun déplacement possible).${extra}`, "dames", partner), 250);
+                  return true;
+                }
+                return false;
+              };
+
+              const render = () => {
+                boardEl.innerHTML = "";
+                const { w, b } = countPieces();
+                countsEl.textContent = `⚪ ${w}  |  ⚫ ${b}`;
+                statusEl.textContent = `Tour: ${turn === "w" ? currentUser.name + " (Blancs)" : partner.name + " (Noirs)"}`;
+                statusEl.className = `small fw-bold ${turn === "w" ? "text-primary" : "text-dark"}`;
+                blowBtn.classList.toggle("d-none", !selectedBlow);
+
+                for (let r = 0; r < 8; r++) {
+                  for (let c = 0; c < 8; c++) {
+                    const isDark = (r + c) % 2 === 1;
+                    const isSelected = selected && selected.r === r && selected.c === c;
+                    const isValid = validMoves.some((m) => m.r === r && m.c === c);
+                    const isBlow = selectedBlow && selectedBlow.r === r && selectedBlow.c === c;
+                    const cell = document.createElement("div");
+                    cell.className = `cell ${isDark ? "dark" : "light"} ${isSelected ? "selected" : ""} ${isValid ? "valid-move" : ""} ${isBlow ? "blowable" : ""}`;
+                    const raw = board[r][c];
+                    const p = isEmptyCell(raw) ? "" : String(raw).trim();
+                    if (p !== "") {
+                      const isWhite = p === "w" || p === "W";
+                      const isKing = p === "W" || p === "B";
+                      const pieceEl = document.createElement("div");
+                      pieceEl.className = `piece ${isWhite ? "white" : "black"} ${isKing ? "king" : ""}`;
+                      if (isKing) pieceEl.innerHTML = '<i class="fa-solid fa-crown"></i>';
+                      cell.appendChild(pieceEl);
+                    }
+                    cell.onclick = () => {
+                      if (isPaused) {
+                        showDamesNotice("Partie en pause — cliquez sur Reprendre.", "text-warning");
+                        return;
+                      }
+                      const move = validMoves.find((m) => m.r === r && m.c === c);
+                      if (move && selected) {
+                        const capturersBefore = getPiecesWithCaptures(board, turn, -1);
+                        let piece = String(board[selected.r][selected.c]).trim();
+                        board[selected.r][selected.c] = 0;
+                        const caps = Array.isArray(move.captures) ? move.captures : (move.capture ? [move.capture] : []);
+                        caps.forEach((cap) => {
+                          if (board[cap.r]?.[cap.c] !== undefined) board[cap.r][cap.c] = 0;
+                        });
+                        if (piece === "w" && r === 0) piece = "W";
+                        if (piece === "b" && r === 7) piece = "B";
+                        board[r][c] = piece;
+
+                        if (caps.length === 0 && capturersBefore.length > 0) {
+                          blowable = capturersBefore.map((pos) => (pos.r === selected.r && pos.c === selected.c) ? { r, c } : pos);
+                        } else {
+                          blowable = [];
+                        }
+                        if (caps.length >= 2) {
+                          showDamesNotice(`Rafle ! ${caps.length} pions capturés.`, "text-success");
+                        }
+                        selected = null;
+                        validMoves = [];
+                        selectedBlow = null;
+                        turn = turn === "w" ? "b" : "w";
+                        render();
+                        checkEnd();
+                        return;
+                      }
+
+                      const isMyPiece = p && ((turn === "w" && (p === "w" || p === "W")) || (turn === "b" && (p === "b" || p === "B")));
+                      if (isMyPiece) {
+                        selectedBlow = null;
+                        selected = { r, c };
+                        validMoves = getValidDamesMoves(board, r, c, -1);
+                      } else {
+                        selected = null;
+                        validMoves = [];
+                        const canBlow = p && blowable.some((pos) => pos.r === r && pos.c === c);
+                        selectedBlow = canBlow ? { r, c } : null;
+                      }
+                      render();
+                    };
+                    boardEl.appendChild(cell);
+                  }
+                }
+              };
+
+              blowBtn.onclick = () => {
+                if (!selectedBlow) return;
+                board[selectedBlow.r][selectedBlow.c] = 0;
+                selectedBlow = null;
+                blowable = [];
+                selected = null;
+                validMoves = [];
+                showDamesNotice("Nfakh ! Pion soufflé, c'est toujours votre tour.", "text-danger");
+                render();
+                checkEnd(" (Nfakh !)");
+              };
+
+              const init = () => {
+                board = createInitialDamesBoard();
+                turn = "w";
+                selected = null;
+                validMoves = [];
+                blowable = [];
+                selectedBlow = null;
+                render();
+              };
+
+              pauseBtn.onclick = () => {
+                isPaused = !isPaused;
+                pauseBanner.classList.toggle("d-none", !isPaused);
+                if (isPaused) {
+                  pauseBtn.className = "btn btn-sm btn-warning text-dark fw-semibold";
+                  pauseBtn.innerHTML = '<i class="fa-solid fa-play me-1"></i>Reprendre';
+                  playBeep();
+                  showDamesNotice("Je suis en pause.", "text-warning");
+                } else {
+                  pauseBtn.className = "btn btn-sm btn-outline-warning";
+                  pauseBtn.innerHTML = '<i class="fa-solid fa-pause me-1"></i>Pause';
+                  playBeep();
+                  showDamesNotice("Reprise de la partie !", "text-success");
+                }
+              };
+
+              nudgeBtn.onclick = () => {
+                playBeep();
+                const targetName = turn === "w" ? currentUser.name : partner.name;
+                showDamesNotice(`C'est votre tour (${targetName}) ! Je t'attends.`, "text-info");
+              };
+
+              init();
+            } else {
+              const canvas = document.getElementById("billardCanvas");
+              const ctx = canvas.getContext("2d");
+              const scoreWEl = document.getElementById("bScoreW");
+              const scoreBEl = document.getElementById("bScoreB");
+              const targetsLeftEl = document.getElementById("bTargetsLeft");
+              const turnStatusEl = document.getElementById("bTurnStatus");
+              const lastInfoEl = document.getElementById("bLastInfo");
+              const angleRange = document.getElementById("bAngleRange");
+              const powerRange = document.getElementById("bPowerRange");
+              const angleLeftBtn = document.getElementById("bAngleLeft");
+              const angleRightBtn = document.getElementById("bAngleRight");
+              const shootBtn = document.getElementById("bShootBtn");
+
+              let balls = createInitialBillardBalls();
+              let scores = { w: 0, b: 0 };
+              let turn = "w";
+              let angle = -Math.PI / 2;
+              let power = 65;
+              let shooting = false;
+              let dragging = false;
+
+              const syncHud = (info = "") => {
+                scoreWEl.textContent = scores.w;
+                scoreBEl.textContent = scores.b;
+                targetsLeftEl.textContent = balls.filter((b) => b.type === "target" && !b.potted).length;
+                turnStatusEl.textContent = `Tour : ${turn === "w" ? currentUser.name : partner.name}`;
+                turnStatusEl.className = `small fw-bold text-center ${turn === "w" ? "text-primary" : "text-danger"}`;
+                if (info !== null) lastInfoEl.textContent = info;
+                shootBtn.disabled = shooting;
+                shootBtn.textContent = shooting ? "..." : "Tirer";
+              };
+
+              const drawTable = () => {
+                ctx.clearRect(0, 0, B_W, B_H);
+                const grad = ctx.createRadialGradient(B_W / 2, B_H / 2, 24, B_W / 2, B_H / 2, 350);
+                grad.addColorStop(0, "#16a34a");
+                grad.addColorStop(0.55, "#15803d");
+                grad.addColorStop(1, "#0f4c29");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, B_W, B_H);
+
+                ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.moveTo(B_MARGIN, 410);
+                ctx.lineTo(B_W - B_MARGIN, 410);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(B_W / 2, 410, 42, 0, Math.PI);
+                ctx.stroke();
+
+                ctx.fillStyle = "rgba(255,255,255,0.45)";
+                ctx.beginPath();
+                ctx.arc(B_W / 2, 140, 3.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = "#0b3d20";
+                ctx.lineWidth = 14;
+                ctx.strokeRect(B_MARGIN - 7, B_MARGIN - 7, B_W - 2 * B_MARGIN + 14, B_H - 2 * B_MARGIN + 14);
+                ctx.strokeStyle = "#166534";
+                ctx.lineWidth = 6;
+                ctx.strokeRect(B_MARGIN - 3, B_MARGIN - 3, B_W - 2 * B_MARGIN + 6, B_H - 2 * B_MARGIN + 6);
+
+                ctx.fillStyle = "rgba(254, 243, 199, 0.55)";
+                [B_W * 0.28, B_W * 0.5, B_W * 0.72].forEach((dx) => {
+                  ctx.beginPath(); ctx.arc(dx, 7, 2, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(dx, B_H - 7, 2, 0, Math.PI * 2); ctx.fill();
+                });
+                [B_H * 0.2, B_H * 0.35, B_H * 0.65, B_H * 0.8].forEach((dy) => {
+                  ctx.beginPath(); ctx.arc(7, dy, 2, 0, Math.PI * 2); ctx.fill();
+                  ctx.beginPath(); ctx.arc(B_W - 7, dy, 2, 0, Math.PI * 2); ctx.fill();
+                });
+
+                B_POCKETS.forEach((p) => {
+                  ctx.beginPath();
+                  ctx.arc(p.x, p.y, B_PR + 2.5, 0, Math.PI * 2);
+                  ctx.fillStyle = "#451a03";
+                  ctx.fill();
+                  ctx.lineWidth = 1.6;
+                  ctx.strokeStyle = "#d97706";
+                  ctx.stroke();
+
+                  ctx.fillStyle = "#020617";
+                  ctx.beginPath();
+                  ctx.arc(p.x, p.y, B_PR - 0.5, 0, Math.PI * 2);
+                  ctx.fill();
+                });
+
+                const cue = balls.find((b) => b.id === 0 && !b.potted);
+                if (cue && !shooting) {
+                  const dx = Math.cos(angle);
+                  const dy = Math.sin(angle);
+                  let minT = 1000;
+                  if (dx > 1e-6) minT = Math.min(minT, (B_W - B_MARGIN - B_R - cue.x) / dx);
+                  else if (dx < -1e-6) minT = Math.min(minT, (B_MARGIN + B_R - cue.x) / dx);
+                  if (dy > 1e-6) minT = Math.min(minT, (B_H - B_MARGIN - B_R - cue.y) / dy);
+                  else if (dy < -1e-6) minT = Math.min(minT, (B_MARGIN + B_R - cue.y) / dy);
+
+                  let hitBall = null;
+                  const collisionDist = B_R * 2;
+                  for (const b of balls) {
+                    if (b.id === 0 || b.potted) continue;
+                    const fx = b.x - cue.x;
+                    const fy = b.y - cue.y;
+                    const proj = fx * dx + fy * dy;
+                    if (proj <= 0) continue;
+                    const perpSq = (fx * fx + fy * fy) - (proj * proj);
+                    const rSq = collisionDist * collisionDist;
+                    if (perpSq < rSq) {
+                      const t = proj - Math.sqrt(rSq - perpSq);
+                      if (t > 0 && t < minT) {
+                        minT = t;
+                        hitBall = b;
+                      }
+                    }
+                  }
+
+                  const aimEndX = cue.x + dx * minT;
+                  const aimEndY = cue.y + dy * minT;
+
+                  ctx.save();
+                  ctx.strokeStyle = "rgba(255,255,255,0.85)";
+                  ctx.lineWidth = 2;
+                  ctx.setLineDash([6, 5]);
+                  ctx.beginPath();
+                  ctx.moveTo(cue.x, cue.y);
+                  ctx.lineTo(aimEndX, aimEndY);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+
+                  ctx.beginPath();
+                  ctx.arc(aimEndX, aimEndY, B_R, 0, Math.PI * 2);
+                  ctx.strokeStyle = hitBall ? "rgba(250, 204, 21, 0.9)" : "rgba(255, 255, 255, 0.55)";
+                  ctx.lineWidth = 1.6;
+                  ctx.stroke();
+
+                  if (hitBall) {
+                    const nx = hitBall.x - aimEndX;
+                    const ny = hitBall.y - aimEndY;
+                    const nLen = Math.hypot(nx, ny);
+                    if (nLen > 0) {
+                      ctx.strokeStyle = "rgba(250, 204, 21, 0.85)";
+                      ctx.lineWidth = 1.8;
+                      ctx.setLineDash([4, 4]);
+                      ctx.beginPath();
+                      ctx.moveTo(hitBall.x, hitBall.y);
+                      ctx.lineTo(hitBall.x + (nx / nLen) * 55, hitBall.y + (ny / nLen) * 55);
+                      ctx.stroke();
+                      ctx.setLineDash([]);
+                    }
+                  }
+
+                  const pullBack = 16 + (power / 100) * 32;
+                  const sx = cue.x - Math.cos(angle) * pullBack;
+                  const sy = cue.y - Math.sin(angle) * pullBack;
+                  const ex = cue.x - Math.cos(angle) * (pullBack + 115);
+                  const ey = cue.y - Math.sin(angle) * (pullBack + 115);
+                  ctx.strokeStyle = "#d97706";
+                  ctx.lineWidth = 6;
+                  ctx.lineCap = "round";
+                  ctx.beginPath();
+                  ctx.moveTo(sx, sy);
+                  ctx.lineTo(ex, ey);
+                  ctx.stroke();
+                  ctx.strokeStyle = "#fef3c7";
+                  ctx.lineWidth = 2;
+                  ctx.beginPath();
+                  ctx.moveTo(sx, sy);
+                  ctx.lineTo(cue.x - Math.cos(angle) * (pullBack + 6), cue.y - Math.sin(angle) * (pullBack + 6));
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                balls.forEach((b) => {
+                  if (b.potted) return;
+                  ctx.save();
+                  ctx.beginPath();
+                  ctx.arc(b.x + 2, b.y + 3, B_R, 0, Math.PI * 2);
+                  ctx.fillStyle = "rgba(0,0,0,0.32)";
+                  ctx.fill();
+
+                  ctx.beginPath();
+                  ctx.arc(b.x, b.y, B_R, 0, Math.PI * 2);
+                  ctx.fillStyle = b.color;
+                  ctx.fill();
+                  ctx.lineWidth = 1.2;
+                  ctx.strokeStyle = b.id === 8 ? "#64748b" : "rgba(0,0,0,0.45)";
+                  ctx.stroke();
+
+                  ctx.beginPath();
+                  ctx.arc(b.x - 3.5, b.y - 3.5, 3, 0, Math.PI * 2);
+                  ctx.fillStyle = "rgba(255,255,255,0.55)";
+                  ctx.fill();
+
+                  if (b.id > 0) {
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, 4.8, 0, Math.PI * 2);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.fill();
+                    ctx.fillStyle = "#0f172a";
+                    ctx.font = "bold 7.5px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(String(b.id), b.x, b.y + 0.5);
+                  }
+                  ctx.restore();
+                });
+              };
+
+              const updateAim = (e) => {
+                if (shooting) return;
+                const rect = canvas.getBoundingClientRect();
+                const t = e.touches ? e.touches[0] : e;
+                const x = ((t.clientX - rect.left) / rect.width) * B_W;
+                const y = ((t.clientY - rect.top) / rect.height) * B_H;
+                const cue = balls.find((b) => b.id === 0 && !b.potted);
+                if (!cue) return;
+                angle = Math.atan2(y - cue.y, x - cue.x);
+                angleRange.value = Math.round((angle * 180) / Math.PI);
+                drawTable();
+              };
+
+              canvas.onmousedown = (e) => { dragging = true; updateAim(e); };
+              canvas.onmousemove = (e) => { if (dragging) updateAim(e); };
+              canvas.onmouseup = () => { dragging = false; };
+              canvas.onmouseleave = () => { dragging = false; };
+              canvas.ontouchstart = (e) => { dragging = true; updateAim(e); };
+              canvas.ontouchmove = (e) => { if (dragging) updateAim(e); };
+              canvas.ontouchend = () => { dragging = false; };
+
+              angleRange.oninput = (e) => {
+                angle = (Number(e.target.value) * Math.PI) / 180;
+                drawTable();
+              };
+              angleLeftBtn.onclick = () => {
+                angle -= Math.PI / 180;
+                angleRange.value = Math.round((angle * 180) / Math.PI);
+                drawTable();
+              };
+              angleRightBtn.onclick = () => {
+                angle += Math.PI / 180;
+                angleRange.value = Math.round((angle * 180) / Math.PI);
+                drawTable();
+              };
+              powerRange.oninput = (e) => {
+                power = Number(e.target.value);
+                drawTable();
+              };
+
+              shootBtn.onclick = () => {
+                if (shooting) return;
+                const cue = balls.find((b) => b.id === 0 && !b.potted);
+                if (!cue) return;
+                shooting = true;
+                syncHud("");
+                const speed = 3.5 + (power / 100) * 14.5;
+                cue.vx = Math.cos(angle) * speed;
+                cue.vy = Math.sin(angle) * speed;
+
+                const pottedThisTurn = [];
+                let scratched = false;
+                let blackPotted = false;
+
+                const stepPhysics = () => {
+                  const subSteps = 3;
+                  for (let s = 0; s < subSteps; s++) {
+                    for (const b of balls) {
+                      if (b.potted) continue;
+                      b.x += b.vx / subSteps;
+                      b.y += b.vy / subSteps;
+
+                      let fell = false;
+                      for (const p of B_POCKETS) {
+                        if (Math.hypot(b.x - p.x, b.y - p.y) < B_PR) {
+                          fell = true;
+                          break;
+                        }
+                      }
+                      if (fell) {
+                        b.potted = true;
+                        b.vx = 0;
+                        b.vy = 0;
+                        if (b.id === 0) scratched = true;
+                        else if (b.id === 8) blackPotted = true;
+                        else pottedThisTurn.push(b.id);
+                        continue;
+                      }
+
+                      if (b.x - B_R < B_MARGIN) { b.x = B_MARGIN + B_R; b.vx = Math.abs(b.vx) * 0.85; }
+                      if (b.x + B_R > B_W - B_MARGIN) { b.x = B_W - B_MARGIN - B_R; b.vx = -Math.abs(b.vx) * 0.85; }
+                      if (b.y - B_R < B_MARGIN) { b.y = B_MARGIN + B_R; b.vy = Math.abs(b.vy) * 0.85; }
+                      if (b.y + B_R > B_H - B_MARGIN) { b.y = B_H - B_MARGIN - B_R; b.vy = -Math.abs(b.vy) * 0.85; }
+                    }
+
+                    for (let i = 0; i < balls.length; i++) {
+                      const a = balls[i];
+                      if (a.potted) continue;
+                      for (let j = i + 1; j < balls.length; j++) {
+                        const b = balls[j];
+                        if (b.potted) continue;
+                        const dx = b.x - a.x, dy = b.y - a.y;
+                        const dist = Math.hypot(dx, dy);
+                        if (dist > 0 && dist < B_R * 2) {
+                          const nx = dx / dist, ny = dy / dist;
+                          const overlap = (B_R * 2 - dist) / 2;
+                          a.x -= nx * overlap; a.y -= ny * overlap;
+                          b.x += nx * overlap; b.y += ny * overlap;
+                          const dvx = a.vx - b.vx, dvy = a.vy - b.vy;
+                          const dot = dvx * nx + dvy * ny;
+                          if (dot > 0) {
+                            const impulse = dot * 0.96;
+                            a.vx -= impulse * nx; a.vy -= impulse * ny;
+                            b.vx += impulse * nx; b.vy += impulse * ny;
+                          }
+                        }
+                      }
+                    }
+                  }
+
+                  let moving = false;
+                  for (const b of balls) {
+                    if (b.potted) continue;
+                    b.vx *= 0.985;
+                    b.vy *= 0.985;
+                    if (Math.hypot(b.vx, b.vy) < 0.14) { b.vx = 0; b.vy = 0; }
+                    else moving = true;
+                  }
+
+                  drawTable();
+
+                  if (moving) {
+                    animId = requestAnimationFrame(stepPhysics);
+                  } else {
+                    if (scratched) {
+                      const cBall = balls.find((b) => b.id === 0);
+                      if (cBall) { cBall.potted = false; cBall.x = B_W / 2; cBall.y = 410; cBall.vx = 0; cBall.vy = 0; }
+                    }
+                    scores[turn] += pottedThisTurn.length;
+                    const remainingTargets = balls.filter((b) => b.type === "target" && !b.potted).length;
+                    const opp = turn === "w" ? "b" : "w";
+                    shooting = false;
+
+                    if (blackPotted) {
+                      const wonTurn = (remainingTargets === 0 && !scratched) ? turn : opp;
+                      const iWon = wonTurn === "w";
+                      const reason = (remainingTargets === 0 && !scratched) ? " (bille 8 empochée !)" : " (bille 8 empochée trop tôt)";
+                      syncHud("");
+                      drawTable();
+                      setTimeout(() => showGameResultAlert(iWon ? "win" : "lose", iWon ? "🎉 Victoire !" : "😢 Vous avez perdu !", `${iWon ? currentUser.name : partner.name} a gagné${reason}`, "billard", partner), 300);
+                      return;
+                    }
+
+                    let info = "Aucune bille empochée.";
+                    if (scratched) {
+                      info = "Faute ! Bille blanche empochée.";
+                      turn = opp;
+                    } else if (pottedThisTurn.length > 0) {
+                      info = `+${pottedThisTurn.length} bille(s) ! Vous rejouez.`;
+                    } else {
+                      turn = opp;
+                    }
+                    syncHud(info);
+                    drawTable();
+                  }
+                };
+
+                animId = requestAnimationFrame(stepPhysics);
+              };
+
+              syncHud("");
+              drawTable();
+            }
+          }
+        });
+      };
+
+      const openGameInvitePicker = (partner, cb) => {
+        Swal.fire({
+          title: `<i class="fa-solid fa-gamepad text-success me-2"></i>Inviter ${escapeHtml(partner.name)}`,
+          html: `<div class="d-flex flex-column gap-2">${GAMES_CATALOG.map((g) => `<button type="button" class="game-grid-btn" data-game="${g.id}"><span class="avatar-circle" style="width:38px;height:38px;background:${g.color};font-size:0.95rem;"><i class="fa-solid ${g.icon}"></i></span><div><div class="fw-bold small">${g.name}</div><div class="text-muted" style="font-size:0.74rem;">${g.desc}</div></div></button>`).join("")}</div><button id="cancelGP" class="btn btn-sm btn-light mt-3 w-100">Retour chat</button>`,
+          showConfirmButton: false,
+          customClass: { popup: "swal-chat-popup" },
+          didOpen: () => {
+            document.querySelectorAll(".game-grid-btn").forEach((b) => b.onclick = () => cb(b.dataset.game));
+            document.getElementById("cancelGP").onclick = () => openChatModal(partner);
+          }
+        });
+      };
+
+      const openChatModal = (partner) => {
+        const convKey = getConvKey(currentUser.id, partner.id);
+        let currentMessages = [...(messagesMapRef.current[convKey] || [])];
+        markAsRead(partner.id);
+        if (currentMessages.some((m) => m.type === "game_invite" && (m.status || "pending") === "pending")) {
+          startInviteLoop();
+        } else {
+          stopInviteLoop();
+        }
+        activeChatPartnerIdRef.current = partner.id;
+        if (currentMessages.length === 0) {
+          currentMessages = [{ id: "m_init_" + Date.now(), senderId: partner.id, senderName: partner.name, text: `Salam ${currentUser.name}!`, createdAt: new Date().toISOString() }];
+          setMessagesMap((p) => ({ ...p, [convKey]: currentMessages }));
+        }
+        const styleState = { fontFamily: "Arial, sans-serif", color: "#0f172a", bold: false, italic: false, underline: false, fontSize: "14px", modalBg: "#f8fafc" };
+
+        const renderMessagesHtml = (list) => list.map((m) => {
+          const isMe = m.senderId === currentUser.id;
+          if (m.type === "game_invite") {
+            const g = GAMES_CATALOG.find((x) => x.id === m.gameId) || GAMES_CATALOG[0];
+            const st = m.status || "pending";
+            let actionHtml = "";
+            if (st === "accepted") {
+              actionHtml = `<div class="badge bg-success w-100 py-2 mb-1"><i class="fa-solid fa-check me-1"></i>Invitation acceptée</div><button class="btn btn-sm btn-warning w-100 fw-bold play-invite-btn" data-game="${g.id}"><i class="fa-solid fa-play me-1"></i>Entrer dans le jeu</button>`;
+            } else if (st === "refused") {
+              actionHtml = `<div class="badge bg-danger w-100 py-2"><i class="fa-solid fa-xmark me-1"></i>Invitation refusée</div>`;
+            } else {
+              actionHtml = `<div class="small text-warning mb-2"><i class="fa-solid fa-clock me-1"></i>En attente de réponse...</div><div class="d-flex gap-1"><button class="btn btn-sm btn-success flex-fill fw-bold accept-invite-btn" data-mid="${m.id}" data-game="${g.id}"><i class="fa-solid fa-check me-1"></i>Accepter</button><button class="btn btn-sm btn-danger flex-fill fw-bold refuse-invite-btn" data-mid="${m.id}" data-game="${g.id}"><i class="fa-solid fa-xmark me-1"></i>Refuser</button></div>`;
+            }
+            return `<div class="msg-row ${isMe ? "msg-me" : "msg-other"}"><div class="msg-sender-name">${isMe ? escapeHtml(currentUser.name) : escapeHtml(partner.name)}</div><div class="game-invite-card"><div class="fw-bold small mb-2"><i class="fa-solid ${g.icon} text-warning me-1"></i>${g.name}</div>${actionHtml}</div><div class="msg-time">${formatTime(m.createdAt)}</div></div>`;
+          }
+          const s = m.style || {};
+          return `<div class="msg-row ${isMe ? "msg-me" : "msg-other"}"><div class="msg-sender-name">${isMe ? escapeHtml(currentUser.name) + " (Moi)" : escapeHtml(partner.name)}</div><div class="msg-bubble" style="font-family:${s.fontFamily || "Arial"};color:${s.color || "#0f172a"};font-weight:${s.bold ? 700 : 400};font-style:${s.italic ? "italic" : "normal"};text-decoration:${s.underline ? "underline" : "none"};font-size:${s.fontSize || "14px"};${isMe ? `border-left:4px solid ${currentUser.color};` : `border-right:4px solid ${partner.color};`}">${escapeHtml(m.text)}</div><div class="msg-time">${formatTime(m.createdAt)}</div></div>`;
+        }).join("");
+
+        Swal.fire({
+          html: `
+            <div class="chat-modal-header">
+              <div class="fw-bold small">${escapeHtml(currentUser.name)} &rarr; ${escapeHtml(partner.name)}</div>
+              <div class="d-flex gap-1">
+                <button id="swalClearChatBtn" class="btn btn-sm btn-light text-danger rounded-circle" style="width:30px;height:30px;" title="Vider la discussion"><i class="fa-solid fa-eraser"></i></button>
+                <button id="swalMinimizeBtn" class="btn btn-sm btn-light rounded-circle" style="width:30px;height:30px;" title="Réduire"><i class="fa-solid fa-window-minimize" style="transform:translateY(-3px);"></i></button>
+                <button id="swalCloseBtn" class="btn btn-sm btn-light rounded-circle" style="width:30px;height:30px;" title="Fermer"><i class="fa-solid fa-xmark"></i></button>
+              </div>
+            </div>
+            <div class="chat-toolbar">
+              <select id="toolFontFamily" class="tool-select">${FONT_OPTIONS.map((f) => `<option value="${f.value}">${f.label}</option>`).join("")}</select>
+              <button id="toolBold" class="tool-btn"><i class="fa-solid fa-bold"></i></button>
+              <button id="toolItalic" class="tool-btn"><i class="fa-solid fa-italic"></i></button>
+              <label class="color-picker-wrap"><i class="fa-solid fa-font"></i><input type="color" id="toolFontColor" value="#0f172a" /></label>
+              <label class="color-picker-wrap"><i class="fa-solid fa-fill-drip text-primary"></i><input type="color" id="toolBgColor" value="#f8fafc" /></label>
+              <button id="toolGamesBtn" class="tool-btn tool-btn-game ms-auto"><i class="fa-solid fa-gamepad"></i> Jeux</button>
+            </div>
+            <div id="swalMessagesList" class="chat-messages-area">${renderMessagesHtml(currentMessages)}</div>
+            <form id="swalChatForm" class="chat-input-bar"><input id="swalMsgInput" class="chat-input-field" placeholder="Kteb message hna..." autocomplete="off" /><button type="submit" class="chat-send-btn"><i class="fa-solid fa-paper-plane"></i></button></form>
+            <div class="swal-modal-dev-footer"><div>Développé Par : <strong>M.Seddik ELidrissi</strong></div><div><a href="https://mywebs-steel.vercel.app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe me-1"></i>Visitez mon portfolio</a></div></div>
+          `,
+          showConfirmButton: false,
+          background: styleState.modalBg,
+          customClass: { popup: "swal-chat-popup", htmlContainer: "swal-chat-html" },
+          didClose: () => { stopInviteLoop(); if (activeChatPartnerIdRef.current === partner.id) activeChatPartnerIdRef.current = null; },
+          didOpen: () => {
+            const popup = Swal.getPopup(), listEl = document.getElementById("swalMessagesList"), inputEl = document.getElementById("swalMsgInput");
+            const bindPlay = () => {
+              listEl.querySelectorAll(".play-invite-btn").forEach((b) => b.onclick = () => launchGame(b.dataset.game, partner));
+              const handleInviteResponse = (mid, gid, accepted) => {
+                stopInviteLoop();
+                const gName = GAMES_CATALOG.find((x) => x.id === gid)?.name || gid;
+                const respMsg = {
+                  id: "m_inv_r_" + Date.now(),
+                  senderId: partner.id,
+                  senderName: partner.name,
+                  text: accepted ? `✅ ${partner.name} a accepté l'invitation au ${gName} !` : `❌ ${partner.name} a refusé l'invitation au ${gName}.`,
+                  createdAt: new Date().toISOString()
+                };
+                currentMessages = currentMessages.map((x) => x.id === mid ? { ...x, status: accepted ? "accepted" : "refused" } : x);
+                currentMessages = [...currentMessages, respMsg];
+                messagesMapRef.current = { ...messagesMapRef.current, [convKey]: currentMessages };
+                setMessagesMap((p) => ({ ...p, [convKey]: currentMessages }));
+                apiCall({ action: "updateMessageStatus", messageId: mid, status: accepted ? "accepted" : "refused" });
+                apiCall({ action: "sendMessage", convKey, message: respMsg });
+                listEl.innerHTML = renderMessagesHtml(currentMessages);
+                bindPlay();
+                listEl.scrollTop = listEl.scrollHeight;
+                if (accepted) {
+                  Swal.fire({ toast: true, position: "top-end", icon: "success", title: `${partner.name} a accepté ! Lancement...`, showConfirmButton: false, timer: 1200 });
+                  setTimeout(() => launchGame(gid, partner), 900);
+                } else {
+                  Swal.fire({ toast: true, position: "top-end", icon: "info", title: `${partner.name} a refusé l'invitation.`, showConfirmButton: false, timer: 1800 });
+                }
+              };
+              listEl.querySelectorAll(".accept-invite-btn").forEach((b) => b.onclick = () => handleInviteResponse(b.dataset.mid, b.dataset.game, true));
+              listEl.querySelectorAll(".refuse-invite-btn").forEach((b) => b.onclick = () => handleInviteResponse(b.dataset.mid, b.dataset.game, false));
+            };
+            bindPlay(); listEl.scrollTop = listEl.scrollHeight; inputEl.focus();
+            document.getElementById("swalClearChatBtn").onclick = () => {
+              Swal.fire({
+                icon: "warning",
+                title: "Vider la discussion ?",
+                text: `Tous les messages avec ${partner.name} seront supprimés.`,
+                showCancelButton: true,
+                confirmButtonText: "Oui, vider",
+                cancelButtonText: "Annuler",
+                confirmButtonColor: "#ef4444",
+                cancelButtonColor: "#64748b"
+              }).then((res) => {
+                if (res.isConfirmed) {
+                  messagesMapRef.current = { ...messagesMapRef.current, [convKey]: [] };
+                  setMessagesMap((p) => ({ ...p, [convKey]: [] }));
+                  markAsRead(partner.id);
+                  apiCall({ action: "clearChat", convKey });
+                }
+                openChatModal(partner);
+              });
+            };
+            document.getElementById("swalMinimizeBtn").onclick = () => { setMinimizedIds((p) => p.includes(partner.id) ? p : [...p, partner.id]); Swal.close(); };
+            document.getElementById("swalCloseBtn").onclick = () => { setMinimizedIds((p) => p.filter((id) => id !== partner.id)); Swal.close(); };
+            document.getElementById("toolFontFamily").onchange = (e) => { styleState.fontFamily = e.target.value; inputEl.style.fontFamily = e.target.value; };
+            document.getElementById("toolBold").onclick = (e) => { styleState.bold = !styleState.bold; e.currentTarget.classList.toggle("active", styleState.bold); inputEl.style.fontWeight = styleState.bold ? 700 : 400; };
+            document.getElementById("toolItalic").onclick = (e) => { styleState.italic = !styleState.italic; e.currentTarget.classList.toggle("active", styleState.italic); inputEl.style.fontStyle = styleState.italic ? "italic" : "normal"; };
+            document.getElementById("toolFontColor").oninput = (e) => { styleState.color = e.target.value; inputEl.style.color = e.target.value; };
+            document.getElementById("toolBgColor").oninput = (e) => { styleState.modalBg = e.target.value; popup.style.backgroundColor = e.target.value; };
+            document.getElementById("toolGamesBtn").onclick = () => {
+              const busyMap = getBusyUsers();
+              if (busyMap[partner.id]) {
+                Swal.fire({
+                  icon: "info",
+                  title: "Joueur occupé",
+                  text: `${partner.name} est déjà en train de jouer une partie avec un autre adversaire.`,
+                  confirmButtonText: "OK",
+                  confirmButtonColor: appConfig.primaryColor || "#4f46e5"
+                }).then(() => openChatModal(partner));
+                return;
+              }
+              openGameInvitePicker(partner, (gid) => {
+              const gName = GAMES_CATALOG.find((x) => x.id === gid)?.name || gid;
+              const inv = { id: "m_g_" + Date.now(), type: "game_invite", status: "pending", gameId: gid, senderId: currentUser.id, senderName: currentUser.name, text: `Invitation: ${gName}`, createdAt: new Date().toISOString() };
+              startInviteLoop();
+              const nextMsgs = [...(messagesMapRef.current[convKey] || []), inv];
+              messagesMapRef.current = { ...messagesMapRef.current, [convKey]: nextMsgs };
+              setMessagesMap((p) => ({ ...p, [convKey]: nextMsgs }));
+              apiCall({ action: "sendMessage", convKey, message: inv });
+              Swal.fire({ toast: true, position: "top-end", icon: "info", title: `Invitation envoyée à ${partner.name} !`, showConfirmButton: false, timer: 1600 });
+              openChatModal(partner);
+            });
+            };
+            document.getElementById("swalChatForm").onsubmit = (e) => {
+              e.preventDefault(); const text = inputEl.value.trim(); if (!text) return;
+              const msg = { id: "m_" + Date.now(), senderId: currentUser.id, senderName: currentUser.name, text, createdAt: new Date().toISOString(), style: { ...styleState } };
+              currentMessages = [...currentMessages, msg]; listEl.innerHTML = renderMessagesHtml(currentMessages); bindPlay(); listEl.scrollTop = listEl.scrollHeight;
+              setMessagesMap((p) => ({ ...p, [convKey]: currentMessages })); inputEl.value = "";
+              apiCall({ action: "sendMessage", convKey, message: msg });
+            };
+          }
+        });
+      };
+
+      const promptAdminLogin = () => {
+        Swal.fire({
+          title: '<i class="fa-solid fa-lock text-primary me-2"></i>Accès Admin',
+          input: "password",
+          inputPlaceholder: "Mot de passe administrateur",
+          showCancelButton: true,
+          confirmButtonText: "Entrer",
+          cancelButtonText: "Annuler",
+          confirmButtonColor: appConfig.primaryColor || "#4f46e5",
+          inputAttributes: { autocomplete: "off" }
+        }).then((res) => {
+          if (!res.isConfirmed) return;
+          const pwd = String(res.value || "").trim();
+          const matched = admins.find((a) => a.password === pwd);
+          if (!matched) {
+            Swal.fire({ icon: "error", title: "Accès refusé", text: "Mot de passe admin incorrect." });
+            return;
+          }
+          openAdminPanel();
+        });
+      };
+
+      const openAdminPanel = () => {
+        const usersRefList = [...users];
+        const adminsRefList = [...admins];
+        const cfg = { ...appConfig };
+        const renderAdminsList = () => adminsRefList.map((a) => `
+          <div class="admin-contact-row">
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar-circle" style="width:30px;height:30px;font-size:0.75rem;background:#0f172a;"><i class="fa-solid fa-user-shield"></i></span>
+              <div>
+                <div class="fw-bold small">${escapeHtml(a.name)}</div>
+                <div class="text-muted" style="font-size:0.68rem;">Profil Administrateur</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-danger admin-del-admin" data-id="${a.id}" ${adminsRefList.length <= 1 ? "disabled" : ""} title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join("");
+        const renderContacts = () => usersRefList.map((u) => `
+          <div class="admin-contact-row">
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar-circle" style="width:30px;height:30px;font-size:0.75rem;background:${u.color};">${escapeHtml(u.name[0].toUpperCase())}</span>
+              <div>
+                <div class="fw-bold small">${escapeHtml(u.name)}</div>
+                <div class="text-muted" style="font-size:0.68rem;">${u.online ? "En ligne" : "Hors ligne"}</div>
+              </div>
+            </div>
+            <div class="d-flex gap-1">
+              <button type="button" class="btn btn-sm ${u.online ? "btn-success" : "btn-outline-secondary"} admin-toggle-online" data-id="${u.id}" title="Changer statut"><i class="fa-solid fa-power-off"></i></button>
+              <button type="button" class="btn btn-sm btn-outline-danger admin-del-user" data-id="${u.id}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+            </div>
+          </div>
+        `).join("");
+
+        Swal.fire({
+          html: `
+            <div class="chat-modal-header" style="background:linear-gradient(135deg,${cfg.headerStart},${cfg.headerEnd});color:#fff;">
+              <div class="fw-bold small"><i class="fa-solid fa-shield-halved me-2"></i>Panel Admin — Gestion Totale</div>
+              <button type="button" id="adminCloseBtn" class="btn btn-sm btn-light rounded-circle" style="width:28px;height:28px;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="admin-tabs">
+              <button type="button" class="admin-tab-btn active" data-tab="colors"><i class="fa-solid fa-palette me-1"></i>Couleurs</button>
+              <button type="button" class="admin-tab-btn" data-tab="labels"><i class="fa-solid fa-font me-1"></i>Labels</button>
+              <button type="button" class="admin-tab-btn" data-tab="contacts"><i class="fa-solid fa-users-gear me-1"></i>Contacts</button>
+              <button type="button" class="admin-tab-btn" data-tab="params"><i class="fa-solid fa-gear me-1"></i>Paramètres</button>
+            </div>
+
+            <div id="tab-colors" class="admin-pane active">
+              <div class="row g-2 small">
+                <div class="col-6"><label class="form-label mb-1">Couleur Principale</label><input type="color" id="admPrimary" class="form-control form-control-color w-100" value="${cfg.primaryColor}"></div>
+                <div class="col-6"><label class="form-label mb-1">Fond de l'App</label><input type="color" id="admAppBg" class="form-control form-control-color w-100" value="${cfg.appBg}"></div>
+                <div class="col-6"><label class="form-label mb-1">Header (Début)</label><input type="color" id="admHeaderStart" class="form-control form-control-color w-100" value="${cfg.headerStart}"></div>
+                <div class="col-6"><label class="form-label mb-1">Header (Fin)</label><input type="color" id="admHeaderEnd" class="form-control form-control-color w-100" value="${cfg.headerEnd}"></div>
+                <div class="col-12"><label class="form-label mb-1">Fond du Footer</label><input type="color" id="admFooterBg" class="form-control form-control-color w-100" value="${cfg.footerBg}"></div>
+              </div>
+              <button type="button" id="admSaveColors" class="btn btn-primary btn-sm w-100 mt-3 fw-semibold"><i class="fa-solid fa-floppy-disk me-1"></i>Appliquer les couleurs</button>
+              <button type="button" id="admResetAll" class="btn btn-outline-danger btn-sm w-100 mt-2"><i class="fa-solid fa-rotate-left me-1"></i>Réinitialiser par défaut</button>
+            </div>
+
+            <div id="tab-labels" class="admin-pane small">
+              <div class="mb-2"><label class="form-label mb-1">Nom de l'application</label><input id="admAppTitle" class="form-control form-control-sm" value="${escapeHtml(cfg.appTitle)}"></div>
+              <div class="mb-2"><label class="form-label mb-1">Placeholder recherche</label><input id="admSearchPh" class="form-control form-control-sm" value="${escapeHtml(cfg.searchPlaceholder)}"></div>
+              <div class="mb-2"><label class="form-label mb-1">Développé par (Footer)</label><input id="admFooterDev" class="form-control form-control-sm" value="${escapeHtml(cfg.footerDev)}"></div>
+              <div class="mb-2"><label class="form-label mb-1">Texte du lien Footer</label><input id="admFooterLinkText" class="form-control form-control-sm" value="${escapeHtml(cfg.footerLinkText)}"></div>
+              <div class="mb-2"><label class="form-label mb-1">URL du Portfolio</label><input id="admFooterUrl" class="form-control form-control-sm" value="${escapeHtml(cfg.footerUrl)}"></div>
+              <button type="button" id="admSaveLabels" class="btn btn-primary btn-sm w-100 mt-2 fw-semibold"><i class="fa-solid fa-check me-1"></i>Enregistrer les labels</button>
+            </div>
+
+            <div id="tab-contacts" class="admin-pane small">
+              <form id="admAddUserForm" class="input-group input-group-sm mb-3">
+                <input id="admNewName" class="form-control" placeholder="Nom du contact" required>
+                <input id="admNewPass" class="form-control" placeholder="Pass" value="123" style="max-width:75px;">
+                <button class="btn btn-success fw-semibold" type="submit"><i class="fa-solid fa-user-plus"></i></button>
+              </form>
+              <div id="admContactsList">${renderContacts()}</div>
+            </div>
+
+            <div id="tab-params" class="admin-pane small">
+              <div class="fw-bold mb-2"><i class="fa-solid fa-user-shield me-1 text-primary"></i>Ajouter un profil Admin</div>
+              <form id="admAddAdminForm" class="input-group input-group-sm mb-3">
+                <input id="admNewAdminName" class="form-control" placeholder="Nom admin" required>
+                <input id="admNewAdminPass" type="password" class="form-control" placeholder="Mot de passe" required>
+                <button class="btn btn-primary fw-semibold" type="submit"><i class="fa-solid fa-plus"></i></button>
+              </form>
+              <div class="fw-bold mb-2">Profils Admin enregistrés</div>
+              <div id="admAdminsList">${renderAdminsList()}</div>
+            </div>
+          `,
+          showConfirmButton: false,
+          customClass: { popup: "swal-chat-popup", htmlContainer: "swal-chat-html" },
+          didOpen: () => {
+            document.getElementById("adminCloseBtn").onclick = () => Swal.close();
+
+            document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+              btn.onclick = () => {
+                document.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.remove("active"));
+                document.querySelectorAll(".admin-pane").forEach((p) => p.classList.remove("active"));
+                btn.classList.add("active");
+                document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+              };
+            });
+
+            document.getElementById("admSaveColors").onclick = () => {
+              const nextCfg = {
+                ...appConfig,
+                primaryColor: document.getElementById("admPrimary").value,
+                appBg: document.getElementById("admAppBg").value,
+                headerStart: document.getElementById("admHeaderStart").value,
+                headerEnd: document.getElementById("admHeaderEnd").value,
+                footerBg: document.getElementById("admFooterBg").value
+              };
+              setAppConfig(nextCfg);
+              apiCall({ action: "saveConfig", config: nextCfg });
+              Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Couleurs mises à jour !", showConfirmButton: false, timer: 1600 });
+            };
+
+            document.getElementById("admSaveLabels").onclick = () => {
+              const nextCfg = {
+                ...appConfig,
+                appTitle: document.getElementById("admAppTitle").value.trim() || DEFAULT_APP_CONFIG.appTitle,
+                searchPlaceholder: document.getElementById("admSearchPh").value.trim() || DEFAULT_APP_CONFIG.searchPlaceholder,
+                footerDev: document.getElementById("admFooterDev").value.trim() || DEFAULT_APP_CONFIG.footerDev,
+                footerLinkText: document.getElementById("admFooterLinkText").value.trim() || DEFAULT_APP_CONFIG.footerLinkText,
+                footerUrl: document.getElementById("admFooterUrl").value.trim() || DEFAULT_APP_CONFIG.footerUrl
+              };
+              setAppConfig(nextCfg);
+              apiCall({ action: "saveConfig", config: nextCfg });
+              Swal.fire({ toast: true, position: "top-end", icon: "success", title: "Labels enregistrés !", showConfirmButton: false, timer: 1600 });
+            };
+
+            document.getElementById("admResetAll").onclick = () => {
+              setAppConfig(DEFAULT_APP_CONFIG);
+              Swal.fire({ toast: true, position: "top-end", icon: "info", title: "Application réinitialisée", showConfirmButton: false, timer: 1600 });
+            };
+
+            const bindContactActions = () => {
+              document.querySelectorAll(".admin-toggle-online").forEach((b) => {
+                b.onclick = () => {
+                  const id = b.dataset.id;
+                  const idx = usersRefList.findIndex((u) => u.id === id);
+                  if (idx !== -1) usersRefList[idx] = { ...usersRefList[idx], online: !usersRefList[idx].online };
+                  setUsers([...usersRefList]);
+                  apiCall({ action: "toggleUserOnline", userId: id });
+                  document.getElementById("admContactsList").innerHTML = renderContacts();
+                  bindContactActions();
+                };
+              });
+              document.querySelectorAll(".admin-del-user").forEach((b) => {
+                b.onclick = () => {
+                  const id = b.dataset.id;
+                  const idx = usersRefList.findIndex((u) => u.id === id);
+                  if (idx !== -1) usersRefList.splice(idx, 1);
+                  setUsers([...usersRefList]);
+                  apiCall({ action: "deleteUser", userId: id });
+                  document.getElementById("admContactsList").innerHTML = renderContacts();
+                  bindContactActions();
+                };
+              });
+            };
+            bindContactActions();
+
+            document.getElementById("admAddUserForm").onsubmit = (e) => {
+              e.preventDefault();
+              const name = document.getElementById("admNewName").value.trim();
+              const pass = document.getElementById("admNewPass").value.trim() || "123";
+              if (!name) return;
+              const uColor = pickColor(name);
+              usersRefList.push({ id: "u_" + Date.now(), name, password: pass, online: true, color: uColor, status: "Ajouté par Admin" });
+              setUsers([...usersRefList]);
+              apiCall({ action: "addUser", name, password: pass, color: uColor });
+              document.getElementById("admNewName").value = "";
+              document.getElementById("admContactsList").innerHTML = renderContacts();
+              bindContactActions();
+            };
+
+            const bindAdminProfileActions = () => {
+              document.querySelectorAll(".admin-del-admin").forEach((b) => {
+                b.onclick = () => {
+                  if (adminsRefList.length <= 1) return;
+                  const id = b.dataset.id;
+                  const idx = adminsRefList.findIndex((a) => a.id === id);
+                  if (idx !== -1) adminsRefList.splice(idx, 1);
+                  setAdmins([...adminsRefList]);
+                  document.getElementById("admAdminsList").innerHTML = renderAdminsList();
+                  bindAdminProfileActions();
+                };
+              });
+            };
+            bindAdminProfileActions();
+
+            document.getElementById("admAddAdminForm").onsubmit = (e) => {
+              e.preventDefault();
+              const name = document.getElementById("admNewAdminName").value.trim();
+              const pass = document.getElementById("admNewAdminPass").value.trim();
+              if (!name || !pass) return;
+              adminsRefList.push({ id: "a_" + Date.now(), name, password: pass });
+              setAdmins([...adminsRefList]);
+              document.getElementById("admNewAdminName").value = "";
+              document.getElementById("admNewAdminPass").value = "";
+              document.getElementById("admAdminsList").innerHTML = renderAdminsList();
+              bindAdminProfileActions();
+            };
+          }
+        });
+      };
+
+      if (!currentUser) {
+        return (
+          <div className="app-shell">
+            <div className="brand-header text-center py-4" style={{ background: `linear-gradient(135deg, ${appConfig.headerStart} 0%, ${appConfig.headerEnd} 100%)` }}>
+              <div className="d-flex justify-content-end align-items-center gap-2 mb-1"><button type="button" className="admin-btn" onClick={promptAdminLogin}><i className="fa-solid fa-shield-halved me-1"></i>Admin</button></div>
+              <div className="d-inline-flex align-items-center justify-content-center bg-white text-primary rounded-circle mb-2" style={{ width: 56, height: 56 }}><i className="fa-solid fa-comments fa-lg"></i></div>
+              <h1 className="h4 fw-bold mb-1">{appConfig.appTitle}</h1>
+            </div>
+            <div className="p-4 flex-grow-1 d-flex flex-column justify-content-center">
+              <div className="card auth-card p-4">
+                <div className="btn-group w-100 mb-3">
+                  <button className={`btn btn-sm ${authMode === "login" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setAuthMode("login")}>Connexion</button>
+                  <button className={`btn btn-sm ${authMode === "register" ? "btn-primary" : "btn-outline-primary"}`} onClick={() => setAuthMode("register")}>Inscription</button>
+                </div>
+                <form onSubmit={handleAuthSubmit}>
+                  <input className="form-control mb-2" placeholder="Nom d'utilisateur" value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
+                  <input type="password" className="form-control mb-3" placeholder="Mot de passe" value={passInput} onChange={(e) => setPassInput(e.target.value)} />
+                  <button className="btn btn-primary w-100 fw-semibold">{authMode === "login" ? "Se connecter" : "S'inscrire"}</button>
+                </form>
+
+              </div>
+            </div>
+            <RadioPlayer
+              isOpen={isRadioOpen}
+              isMinimized={isRadioMinimized}
+              onMinimize={() => { setIsRadioOpen(true); setIsRadioMinimized(true); }}
+              onExpand={() => { setIsRadioOpen(true); setIsRadioMinimized(false); }}
+              onClose={() => { setIsRadioOpen(false); setIsRadioMinimized(false); }}
+              onPlayingChange={setIsRadioPlaying}
+            />
+          </div>
+        );
+      }
+
+      return (
+        <div className="app-shell">
+          <div className="brand-header d-flex align-items-center justify-content-between" style={{ background: `linear-gradient(135deg, ${appConfig.headerStart} 0%, ${appConfig.headerEnd} 100%)` }}>
+            <div className="d-flex align-items-center gap-2">
+              <div className="avatar-circle" style={{ background: currentUser.color }}>{currentUser.name[0]}<span className="online-dot"></span></div>
+              <div><div className="fw-bold">{currentUser.name}</div><div className="small opacity-75">Connecté</div></div>
+            </div>
+            <div className="d-flex align-items-center gap-1"><button type="button" className="admin-btn" onClick={promptAdminLogin} title="Panel Admin"><i className="fa-solid fa-shield-halved me-1"></i>Admin</button><button className="btn btn-sm btn-light rounded-pill px-2 fw-semibold" onClick={handleLogout}>Sortir</button></div>
+          </div>
+          <div className="p-3 flex-grow-1 d-flex flex-column gap-2">
+            <input className="form-control rounded-pill mb-2" placeholder={appConfig.searchPlaceholder} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            {otherOnlineUsers.map((u) => {
+              const unread = unreadMap[u.id] || 0;
+              return (
+                <div key={u.id} className={`user-card d-flex align-items-center justify-content-between ${unread > 0 ? "has-unread" : ""}`} onClick={() => openChatModal(u)}>
+                  <div className="d-flex align-items-center gap-3">
+                    <div className="avatar-circle" style={{ background: u.color }}>{u.name[0]}<span className="online-dot"></span></div>
+                    <div><div className="fw-bold d-flex align-items-center gap-2">{u.name}{unread > 0 && <span className="unread-badge">{unread}</span>}</div><div className="small text-muted">{u.status}</div></div>
+                  </div>
+                  <button className={`btn btn-sm rounded-pill ${unread > 0 ? "btn-warning" : "btn-outline-primary"}`}><i className="fa-solid fa-comment-dots"></i></button>
+                </div>
+              );
+            })}
+          </div>
+          {(minimizedIds.length > 0 || minimizedGames.length > 0) && (
+            <div className="minimized-dock">
+              {minimizedIds.map((pid) => {
+                const p = users.find((u) => u.id === pid); if (!p) return null;
+                const unread = unreadMap[pid] || 0;
+                return (
+                  <div key={pid} className={`minimized-pill ${unread > 0 ? "has-unread" : ""}`} onClick={() => openChatModal(p)}>
+                    <i className={`fa-solid ${unread > 0 ? "fa-bell" : "fa-comments"}`}></i><span>{p.name}</span>
+                    {unread > 0 && <span className="badge bg-white text-danger rounded-pill">{unread}</span>}
+                    <span className="pill-close" onClick={(e) => removeMinimized(pid, e)}><i class="fa-solid fa-xmark"></i></span>
+                  </div>
+                );
+              })}
+              {minimizedGames.map((g) => {
+                const p = users.find((u) => u.id === g.partnerId);
+                const info = GAMES_CATALOG.find((x) => x.id === g.gameId);
+                if (!p || !info) return null;
+                return (
+                  <div key={`${g.partnerId}_${g.gameId}`} className="minimized-pill game-pill" onClick={() => launchGame(g.gameId, p)}>
+                    <i className={`fa-solid ${info.icon}`}></i><span>{info.name}</span>
+                    <span className="pill-close" onClick={(e) => removeMinimizedGame(g.partnerId, g.gameId, e)}><i class="fa-solid fa-xmark"></i></span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <RadioPlayer
+            isOpen={isRadioOpen}
+            isMinimized={isRadioMinimized}
+            onMinimize={() => { setIsRadioOpen(true); setIsRadioMinimized(true); }}
+            onExpand={() => { setIsRadioOpen(true); setIsRadioMinimized(false); }}
+            onClose={() => { setIsRadioOpen(false); setIsRadioMinimized(false); }}
+            onPlayingChange={setIsRadioPlaying}
+          />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+  <footer class="app-footer-fixed">
+    <div>Developpé Par : <strong>M.Seddik ELidrissi</strong></div>
+    <div><a href="https://mywebs-steel.vercel.app/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-globe me-1"></i>Visitez mon portfolio</a></div>
+  </footer>
+</body>
+</html>
