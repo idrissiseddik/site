@@ -1856,6 +1856,10 @@
                 noticeEl.textContent = msg;
                 noticeTimer = setTimeout(() => { if (noticeEl) noticeEl.textContent = ""; }, 2600);
               };
+              const [firstPlayerId] = [currentUser.id, partner.id].sort();
+              const myColor = currentUser.id === firstPlayerId ? "w" : "b";
+              const whitePlayer = myColor === "w" ? currentUser : partner;
+              const blackPlayer = myColor === "b" ? currentUser : partner;
               let board = [], turn = "w", selected = null, validMoves = [], blowable = [], selectedBlow = null;
 
               const countPieces = () => {
@@ -1890,12 +1894,15 @@
                 boardEl.innerHTML = "";
                 const { w, b } = countPieces();
                 countsEl.textContent = `⚪ ${w}  |  ⚫ ${b}`;
-                statusEl.textContent = `Tour: ${turn === "w" ? currentUser.name + " (Blancs)" : partner.name + " (Noirs)"}`;
+                statusEl.textContent = `Tour: ${turn === "w" ? whitePlayer.name + " (Blancs)" : blackPlayer.name + " (Noirs)"}${turn === myColor ? " — À vous" : " — Adversaire"}`;
                 statusEl.className = `small fw-bold ${turn === "w" ? "text-primary" : "text-dark"}`;
                 blowBtn.classList.toggle("d-none", !selectedBlow);
 
-                for (let r = 0; r < 8; r++) {
-                  for (let c = 0; c < 8; c++) {
+                const flipBoard = myColor === "b";
+                for (let dr = 0; dr < 8; dr++) {
+                  for (let dc = 0; dc < 8; dc++) {
+                    const r = flipBoard ? 7 - dr : dr;
+                    const c = flipBoard ? 7 - dc : dc;
                     const isDark = (r + c) % 2 === 1;
                     const isSelected = selected && selected.r === r && selected.c === c;
                     const isValid = validMoves.some((m) => m.r === r && m.c === c);
@@ -1915,6 +1922,10 @@
                     cell.onclick = () => {
                       if (isPaused) {
                         showDamesNotice("Partie en pause — cliquez sur Reprendre.", "text-warning");
+                        return;
+                      }
+                      if (turn !== myColor) {
+                        showDamesNotice(`C'est le tour de ${partner.name} (${turn === "w" ? "Blancs" : "Noirs"}) !`, "text-warning");
                         return;
                       }
                       const move = validMoves.find((m) => m.r === r && m.c === c);
@@ -1947,7 +1958,7 @@
                         return;
                       }
 
-                      const isMyPiece = p && ((turn === "w" && (p === "w" || p === "W")) || (turn === "b" && (p === "b" || p === "B")));
+                      const isMyPiece = p && turn === myColor && ((myColor === "w" && (p === "w" || p === "W")) || (myColor === "b" && (p === "b" || p === "B")));
                       if (isMyPiece) {
                         selectedBlow = null;
                         selected = { r, c };
