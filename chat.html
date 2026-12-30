@@ -183,16 +183,24 @@
     .auth-card { border-radius: 20px; border: none; box-shadow: 0 12px 30px rgba(79, 70, 229, 0.08); }
 
 
-    /* Swal2 Modals */
+    /* Swal2 Modals — Plein écran 100% */
+    .swal2-container:has(.swal-chat-popup) {
+      padding: 0 !important;
+      margin: 0 !important;
+      overflow: hidden !important;
+    }
     .swal-chat-popup {
+      position: fixed !important;
+      inset: 0 !important;
       border-radius: 0 !important;
       padding: 0 !important;
       margin: 0 !important;
       overflow: hidden !important;
-      width: 100vw !important;
+      width: 100% !important;
       max-width: 100vw !important;
-      height: 100vh !important;
+      height: 100% !important;
       height: 100dvh !important;
+      max-height: 100dvh !important;
       display: flex !important;
       flex-direction: column !important;
       transition: background-color 0.25s ease;
