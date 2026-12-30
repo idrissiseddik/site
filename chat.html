@@ -1446,7 +1446,18 @@
                 if (!Array.isArray(newList) || !convKey.split("__").includes(me.id)) return;
                 const oldList = Array.isArray(prevMap[convKey]) ? prevMap[convKey] : [];
                 const oldIds = new Set(oldList.map((m) => m.id));
-                const incoming = newList.filter((m) => m && !oldIds.has(m.id) && m.senderId !== me.id);
+                const allIncoming = newList.filter((m) => m && !oldIds.has(m.id) && m.senderId !== me.id);
+                if (allIncoming.length === 0) return;
+
+                const damesMoves = allIncoming.filter((m) => m.type === "dames_state" && m.state);
+                if (damesMoves.length > 0) {
+                  const latestMove = damesMoves[damesMoves.length - 1];
+                  window.dispatchEvent(new CustomEvent("damesStateSync", {
+                    detail: { convKey, state: latestMove.state, senderId: latestMove.senderId }
+                  }));
+                }
+
+                const incoming = allIncoming.filter((m) => m.type !== "dames_state");
                 if (incoming.length === 0) return;
 
                 const lastMsg = incoming[incoming.length - 1];
@@ -1629,7 +1640,7 @@
       };
 
       const renderMiniMsgsHtml = (convKey, partner) => {
-        const list = messagesMapRef.current[convKey] || [];
+        const list = (messagesMapRef.current[convKey] || []).filter((m) => m && m.type !== "dames_state");
         return list.map((m) => {
           const isMe = m.senderId === currentUser.id;
           return `
@@ -1758,6 +1769,7 @@
             if (animId) cancelAnimationFrame(animId);
             activeGamePartnerIdRef.current = null;
             inlineChatOpenRef.current = false;
+            if (window._damesSyncCleanup) { window._damesSyncCleanup(); window._damesSyncCleanup = null; }
           },
           didOpen: () => {
             const chatToggleBtn = document.getElementById("gameChatToggleBtn");
@@ -1862,6 +1874,41 @@
               const blackPlayer = myColor === "b" ? currentUser : partner;
               let board = [], turn = "w", selected = null, validMoves = [], blowable = [], selectedBlow = null;
 
+              const pushDamesState = () => {
+                const syncMsg = {
+                  id: "dames_state_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                  type: "dames_state",
+                  gameId: "dames",
+                  senderId: currentUser.id,
+                  senderName: currentUser.name,
+                  text: "coup_dames",
+                  state: { board: board.map((row) => [...row]), turn, blowable: [...blowable] },
+                  createdAt: new Date().toISOString()
+                };
+                const nextList = [...(messagesMapRef.current[convKey] || []), syncMsg];
+                messagesMapRef.current = { ...messagesMapRef.current, [convKey]: nextList };
+                apiCall({ action: "sendMessage", convKey, message: syncMsg });
+              };
+
+              const onDamesStateSync = (evt) => {
+                const { convKey: evConv, state, senderId } = evt.detail || {};
+                if (evConv !== convKey || senderId === currentUser.id || !state || !Array.isArray(state.board)) return;
+                board = state.board.map((row) => [...row]);
+                turn = state.turn || turn;
+                blowable = Array.isArray(state.blowable) ? state.blowable : [];
+                selected = null;
+                validMoves = [];
+                selectedBlow = null;
+                render();
+                if (turn === myColor) {
+                  playBeep();
+                  showDamesNotice("À votre tour !", "text-success");
+                }
+                checkEnd();
+              };
+              window.addEventListener("damesStateSync", onDamesStateSync);
+              window._damesSyncCleanup = () => window.removeEventListener("damesStateSync", onDamesStateSync);
+
               const countPieces = () => {
                 let w = 0, b = 0;
                 board.flat().forEach((cell) => {
@@ -1954,6 +2001,7 @@
                         selectedBlow = null;
                         turn = turn === "w" ? "b" : "w";
                         render();
+                        pushDamesState();
                         checkEnd();
                         return;
                       }
@@ -1985,6 +2033,7 @@
                 validMoves = [];
                 showDamesNotice("Nfakh ! Pion soufflé, c'est toujours votre tour.", "text-danger");
                 render();
+                pushDamesState();
                 checkEnd(" (Nfakh !)");
               };
 
@@ -2427,7 +2476,7 @@
         }
         const styleState = { fontFamily: "Arial, sans-serif", color: "#0f172a", bold: false, italic: false, underline: false, fontSize: "14px", modalBg: "#f8fafc" };
 
-        const renderMessagesHtml = (list) => list.map((m) => {
+        const renderMessagesHtml = (list) => list.filter((m) => m && m.type !== "dames_state").map((m) => {
           const isMe = m.senderId === currentUser.id;
           if (m.type === "game_invite") {
             const g = GAMES_CATALOG.find((x) => x.id === m.gameId) || GAMES_CATALOG[0];
