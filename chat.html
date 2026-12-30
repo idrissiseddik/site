@@ -1445,7 +1445,36 @@
               Object.entries(data.messagesMap).forEach(([convKey, newList]) => {
                 if (!Array.isArray(newList) || !convKey.split("__").includes(me.id)) return;
                 const oldList = Array.isArray(prevMap[convKey]) ? prevMap[convKey] : [];
-                const oldIds = new Set(oldList.map((m) => m.id));
+                const oldById = new Map(oldList.filter(Boolean).map((m) => [m.id, m]));
+                const oldIds = new Set(oldById.keys());
+
+                // Détecter si une invitation envoyée vient d'être acceptée ou refusée
+                newList.forEach((nm) => {
+                  if (!nm || nm.type !== "game_invite") return;
+                  const om = oldById.get(nm.id);
+                  if (!om) return;
+                  const prevSt = om.status || "pending";
+                  const nextSt = nm.status || "pending";
+                  if (prevSt === "pending" && (nextSt === "accepted" || nextSt === "refused")) {
+                    stopInviteLoop();
+                    const otherId = convKey.split("__").find((id) => id !== me.id);
+                    const partnerObj = usersRef.current.find((u) => u.id === otherId);
+                    if (nextSt === "accepted" && partnerObj && activeGamePartnerIdRef.current !== otherId) {
+                      messagesMapRef.current = data.messagesMap;
+                      setMessagesMap(data.messagesMap);
+                      Swal.fire({ toast: true, position: "top-end", icon: "success", title: `${partnerObj.name} a accepté ! Lancement...`, showConfirmButton: false, timer: 1200 });
+                      setTimeout(() => launchGame(nm.gameId, partnerObj), 400);
+                    } else if (nextSt === "refused" && partnerObj) {
+                      Swal.fire({ toast: true, position: "top-end", icon: "info", title: `${partnerObj.name} a refusé l'invitation.`, showConfirmButton: false, timer: 2000 });
+                      if (activeChatPartnerIdRef.current === otherId) {
+                        messagesMapRef.current = data.messagesMap;
+                        setMessagesMap(data.messagesMap);
+                        openChatModal(partnerObj);
+                      }
+                    }
+                  }
+                });
+
                 const allIncoming = newList.filter((m) => m && !oldIds.has(m.id) && m.senderId !== me.id);
                 if (allIncoming.length === 0) return;
 
