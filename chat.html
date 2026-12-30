@@ -1498,7 +1498,15 @@
                   }));
                 }
 
-                const incoming = allIncoming.filter((m) => m.type !== "dames_state");
+                const billardMoves = allIncoming.filter((m) => m.type === "billard_state" && m.state);
+                if (billardMoves.length > 0) {
+                  const latestBMove = billardMoves[billardMoves.length - 1];
+                  window.dispatchEvent(new CustomEvent("billardStateSync", {
+                    detail: { convKey, state: latestBMove.state, senderId: latestBMove.senderId }
+                  }));
+                }
+
+                const incoming = allIncoming.filter((m) => m.type !== "dames_state" && m.type !== "billard_state");
                 if (incoming.length === 0) return;
 
                 const lastMsg = incoming[incoming.length - 1];
@@ -1681,7 +1689,7 @@
       };
 
       const renderMiniMsgsHtml = (convKey, partner) => {
-        const list = (messagesMapRef.current[convKey] || []).filter((m) => m && m.type !== "dames_state");
+        const list = (messagesMapRef.current[convKey] || []).filter((m) => m && m.type !== "dames_state" && m.type !== "billard_state");
         return list.map((m) => {
           const isMe = m.senderId === currentUser.id;
           return `
@@ -1811,6 +1819,7 @@
             activeGamePartnerIdRef.current = null;
             inlineChatOpenRef.current = false;
             if (window._damesSyncCleanup) { window._damesSyncCleanup(); window._damesSyncCleanup = null; }
+            if (window._billardSyncCleanup) { window._billardSyncCleanup(); window._billardSyncCleanup = null; }
           },
           didOpen: () => {
             const chatToggleBtn = document.getElementById("gameChatToggleBtn");
@@ -1835,15 +1844,8 @@
             syncBadge(unreadMap[partner.id] || 0);
 
             chatToggleBtn.onclick = () => {
-              inlineChatOpenRef.current = !inlineChatOpenRef.current;
-              inlineDrawer.classList.toggle("open", inlineChatOpenRef.current);
-              if (inlineChatOpenRef.current) {
-                markAsRead(partner.id);
-                syncBadge(0);
-                inlineMsgsEl.innerHTML = renderMiniMsgsHtml(convKey, partner);
-                inlineMsgsEl.scrollTop = inlineMsgsEl.scrollHeight;
-                inlineInput.focus();
-              }
+              setMinimizedGames((prev) => prev.some((g) => g.partnerId === partner.id && g.gameId === gameId) ? prev : [...prev, { partnerId: partner.id, gameId }]);
+              openChatModal(partner);
             };
 
             document.getElementById("gameMinimizeBtn").onclick = () => {
@@ -2125,6 +2127,11 @@
               const angleRightBtn = document.getElementById("bAngleRight");
               const shootBtn = document.getElementById("bShootBtn");
 
+              const [firstBId] = [currentUser.id, partner.id].sort();
+              const myTurnKey = currentUser.id === firstBId ? "w" : "b";
+              const playerW = myTurnKey === "w" ? currentUser : partner;
+              const playerB = myTurnKey === "b" ? currentUser : partner;
+
               let balls = createInitialBillardBalls();
               let scores = { w: 0, b: 0 };
               let turn = "w";
@@ -2133,16 +2140,56 @@
               let shooting = false;
               let dragging = false;
 
+              const pushBillardState = (info = "", extra = {}) => {
+                const syncMsg = {
+                  id: "billard_state_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                  type: "billard_state",
+                  gameId: "billard",
+                  senderId: currentUser.id,
+                  senderName: currentUser.name,
+                  text: "coup_billard",
+                  state: { balls: balls.map((b) => ({ ...b })), scores: { ...scores }, turn, info, ...extra },
+                  createdAt: new Date().toISOString()
+                };
+                const nextList = [...(messagesMapRef.current[convKey] || []), syncMsg];
+                messagesMapRef.current = { ...messagesMapRef.current, [convKey]: nextList };
+                apiCall({ action: "sendMessage", convKey, message: syncMsg });
+              };
+
               const syncHud = (info = "") => {
+                const isMyTurn = turn === myTurnKey;
                 scoreWEl.textContent = scores.w;
                 scoreBEl.textContent = scores.b;
                 targetsLeftEl.textContent = balls.filter((b) => b.type === "target" && !b.potted).length;
-                turnStatusEl.textContent = `Tour : ${turn === "w" ? currentUser.name : partner.name}`;
+                turnStatusEl.textContent = `Tour : ${turn === "w" ? playerW.name : playerB.name}${isMyTurn ? " — À vous" : " — Adversaire"}`;
                 turnStatusEl.className = `small fw-bold text-center ${turn === "w" ? "text-primary" : "text-danger"}`;
                 if (info !== null) lastInfoEl.textContent = info;
-                shootBtn.disabled = shooting;
-                shootBtn.textContent = shooting ? "..." : "Tirer";
+                const locked = shooting || !isMyTurn;
+                shootBtn.disabled = locked;
+                angleRange.disabled = locked;
+                powerRange.disabled = locked;
+                angleLeftBtn.disabled = locked;
+                angleRightBtn.disabled = locked;
+                shootBtn.textContent = shooting ? "..." : (isMyTurn ? "Tirer" : "Attente");
               };
+
+              const onBillardStateSync = (evt) => {
+                const { convKey: evConv, state, senderId } = evt.detail || {};
+                if (evConv !== convKey || senderId === currentUser.id || !state || !Array.isArray(state.balls)) return;
+                balls = state.balls.map((b) => ({ ...b }));
+                scores = state.scores || scores;
+                turn = state.turn || turn;
+                shooting = false;
+                syncHud(state.info || (turn === myTurnKey ? "À votre tour !" : ""));
+                drawTable();
+                if (state.blackPotted) {
+                  const iWon = state.wonTurn === myTurnKey;
+                  const winnerName = state.wonTurn === "w" ? playerW.name : playerB.name;
+                  setTimeout(() => showGameResultAlert(iWon ? "win" : "lose", iWon ? "🎉 Victoire !" : "😢 Vous avez perdu !", `${winnerName} a gagné${state.reason || ""}`, "billard", partner), 300);
+                }
+              };
+              window.addEventListener("billardStateSync", onBillardStateSync);
+              window._billardSyncCleanup = () => window.removeEventListener("billardStateSync", onBillardStateSync);
 
               const drawTable = () => {
                 ctx.clearRect(0, 0, B_W, B_H);
@@ -2322,7 +2369,7 @@
               };
 
               const updateAim = (e) => {
-                if (shooting) return;
+                if (shooting || turn !== myTurnKey) return;
                 const rect = canvas.getBoundingClientRect();
                 const t = e.touches ? e.touches[0] : e;
                 const x = ((t.clientX - rect.left) / rect.width) * B_W;
@@ -2362,7 +2409,7 @@
               };
 
               shootBtn.onclick = () => {
-                if (shooting) return;
+                if (shooting || turn !== myTurnKey) return;
                 const cue = balls.find((b) => b.id === 0 && !b.potted);
                 if (!cue) return;
                 shooting = true;
@@ -2460,7 +2507,8 @@
                       const reason = (remainingTargets === 0 && !scratched) ? " (bille 8 empochée !)" : " (bille 8 empochée trop tôt)";
                       syncHud("");
                       drawTable();
-                      setTimeout(() => showGameResultAlert(iWon ? "win" : "lose", iWon ? "🎉 Victoire !" : "😢 Vous avez perdu !", `${iWon ? currentUser.name : partner.name} a gagné${reason}`, "billard", partner), 300);
+                      pushBillardState(reason, { blackPotted: true, wonTurn, reason });
+                      setTimeout(() => showGameResultAlert(iWon ? "win" : "lose", iWon ? "🎉 Victoire !" : "😢 Vous avez perdu !", `${wonTurn === "w" ? playerW.name : playerB.name} a gagné${reason}`, "billard", partner), 300);
                       return;
                     }
 
@@ -2475,6 +2523,7 @@
                     }
                     syncHud(info);
                     drawTable();
+                    pushBillardState(info);
                   }
                 };
 
@@ -2517,7 +2566,7 @@
         }
         const styleState = { fontFamily: "Arial, sans-serif", color: "#0f172a", bold: false, italic: false, underline: false, fontSize: "14px", modalBg: "#f8fafc" };
 
-        const renderMessagesHtml = (list) => list.filter((m) => m && m.type !== "dames_state").map((m) => {
+        const renderMessagesHtml = (list) => list.filter((m) => m && m.type !== "dames_state" && m.type !== "billard_state").map((m) => {
           const isMe = m.senderId === currentUser.id;
           if (m.type === "game_invite") {
             const g = GAMES_CATALOG.find((x) => x.id === m.gameId) || GAMES_CATALOG[0];
