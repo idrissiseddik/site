@@ -1493,17 +1493,29 @@
                 const damesMoves = allIncoming.filter((m) => m.type === "dames_state" && m.state);
                 if (damesMoves.length > 0) {
                   const latestMove = damesMoves[damesMoves.length - 1];
-                  window.dispatchEvent(new CustomEvent("damesStateSync", {
-                    detail: { convKey, state: latestMove.state, senderId: latestMove.senderId }
-                  }));
+                  let parsedState = latestMove.state;
+                  if (typeof parsedState === "string") {
+                    try { parsedState = JSON.parse(parsedState); } catch (e) { parsedState = null; }
+                  }
+                  if (parsedState && Array.isArray(parsedState.board)) {
+                    window.dispatchEvent(new CustomEvent("damesStateSync", {
+                      detail: { convKey, state: parsedState, senderId: latestMove.senderId }
+                    }));
+                  }
                 }
 
                 const billardMoves = allIncoming.filter((m) => m.type === "billard_state" && m.state);
                 if (billardMoves.length > 0) {
                   const latestBMove = billardMoves[billardMoves.length - 1];
-                  window.dispatchEvent(new CustomEvent("billardStateSync", {
-                    detail: { convKey, state: latestBMove.state, senderId: latestBMove.senderId }
-                  }));
+                  let parsedState = latestBMove.state;
+                  if (typeof parsedState === "string") {
+                    try { parsedState = JSON.parse(parsedState); } catch (e) { parsedState = null; }
+                  }
+                  if (parsedState && Array.isArray(parsedState.balls)) {
+                    window.dispatchEvent(new CustomEvent("billardStateSync", {
+                      detail: { convKey, state: parsedState, senderId: latestBMove.senderId }
+                    }));
+                  }
                 }
 
                 const incoming = allIncoming.filter((m) => m.type !== "dames_state" && m.type !== "billard_state");
@@ -2530,6 +2542,19 @@
                 animId = requestAnimationFrame(stepPhysics);
               };
 
+              const existingBMoves = (messagesMapRef.current[convKey] || []).filter((m) => m && m.type === "billard_state" && m.state);
+              if (existingBMoves.length > 0) {
+                const lastB = existingBMoves[existingBMoves.length - 1];
+                let st = lastB.state;
+                if (typeof st === "string") {
+                  try { st = JSON.parse(st); } catch (e) { st = null; }
+                }
+                if (st && Array.isArray(st.balls) && !st.blackPotted) {
+                  balls = st.balls.map((b) => ({ ...b }));
+                  scores = st.scores || scores;
+                  turn = st.turn || turn;
+                }
+              }
               syncHud("");
               drawTable();
             }
